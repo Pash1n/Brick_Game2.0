@@ -22,4 +22,12 @@ typedef struct {
   int pause;
 } GameInfo_t;
 
+struct Point {
+  int x;
+  int y;
+  Point() = default;
+  Point(int x, int y) : x(x), y(y) {}
+};
+
+enum Direction { UP, DOWN, LEFT, RIGHT };
 #endif
