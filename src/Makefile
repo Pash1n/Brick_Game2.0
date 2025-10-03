@@ -12,3 +12,4 @@ snake: $(SRC)
 
 clean:
 	rm -f snake
+

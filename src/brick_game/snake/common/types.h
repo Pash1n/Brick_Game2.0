@@ -14,7 +14,7 @@ typedef enum {
 
 typedef struct {
   int **field;
-  int **next;
+  int **next = nullptr;
   int score;
   int high_score;
   int level;
@@ -29,5 +29,4 @@ struct Point {
   Point(int x, int y) : x(x), y(y) {}
 };
 
-enum Direction { UP, DOWN, LEFT, RIGHT };
 #endif

@@ -10,23 +10,14 @@ class Model {
  private:
   Point snake[FIELD_WIDTH * FIELD_HEIGHT];
   int snakeLen;
-  Direction direction;
+  UserAction_t direction;
   Point apple;
 
  public:
   Model();
   void userInput(UserAction_t action, bool hold);
   GameInfo_t updateCurrentState();
-  void moveSnake() {
-    Point headSnake = snake[0];
-    if (direction = UP) headSnake.x--;
-    if (direction = DOWN) headSnake.x++;
-    if (direction = LEFT) headSnake.y--;
-    if (direction = RIGHT) headSnake.y++;
-    for (int i = snakeLen - 1; i > 0; ++i) {
-      snake[i] = snake[i - 1];
-    }
-  }
+  void moveSnake();
 };
 
 #endif
