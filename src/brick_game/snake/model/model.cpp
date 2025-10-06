@@ -1,8 +1,11 @@
 #include "model.h"
 
+#include <time.h>
+
 #include <random>
 
 Model::Model() : direction(Up), snakeLen(4), gameState_{} {
+  srand(time(nullptr));
   gameState_.field = new int*[FIELD_HEIGHT];
   for (int i = 0; i < FIELD_HEIGHT; ++i) {
     gameState_.field[i] = new int[FIELD_WIDTH]();
