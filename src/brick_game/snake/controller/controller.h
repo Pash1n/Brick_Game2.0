@@ -12,10 +12,11 @@ class Controller {
   Model* model_;
 
  public:
-  Controller();               // Конструктор
-  void updateGame();          // Обновить игру (будет вызываться по таймеру)
-  void startNewGame();        // Начать новую игру
-  GameInfo_t getGameState();  // Получить текущее состояние игры для отрисовки
+  Controller();         // Конструктор
+  void updateGame();    // Обновить игру (будет вызываться по таймеру)
+  void startNewGame();  // Начать новую игру
+  GameInfo_t
+  controllerGetGameState();  // Получить текущее состояние игры для отрисовки
   void handleUserAction(
       UserAction_t action);  // Обработать действие пользователя (клавиши)
 };

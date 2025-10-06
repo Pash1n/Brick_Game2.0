@@ -6,47 +6,72 @@
 
 View::View(Controller* controller, QWidget* parent)
     : QWidget(parent), controller_(controller) {
-  setFixedSize(300, 600);
+  GameInfo_t gameState = controller_->controllerGetGameState();
+  printf("%d\n", gameState.speed);
+  setFixedSize(500, 600);
   setFocusPolicy(Qt::StrongFocus);  // ВАЖНО: разрешаем фокус для клавиш
   gameTimer_ = new QTimer(this);
   connect(gameTimer_, &QTimer::timeout, this, [this]() {
     controller_->updateGame();  // ОБНОВЛЯЕМ ИГРУ
     update();                   // ПЕРЕРИСОВЫВАЕМ ЭКРАН
   });
-  gameTimer_->start(200);  // Таймер срабатывает каждые 200 мс
+  gameTimer_->start(gameState.speed);  // Таймер срабатывает каждые 200 мс
 }
 
 void View::paintEvent(QPaintEvent* event) {
+    GameInfo_t gameState = controller_->controllerGetGameState();
+  if (gameTimer_->interval() != gameState.speed) {
+    gameTimer_->setInterval(gameState.speed);
+  }
   QPainter painter(this);
-  painter.fillRect(rect(), Qt::black);
+  painter.setRenderHint(QPainter::Antialiasing);
+
+  // Градиентный фон
+  painter.drawLine(150, 0, 150, 100);
+  QLinearGradient bgGradient(0, 0, 0, height());
+  bgGradient.setColorAt(0, QColor(30, 30, 60));
+  bgGradient.setColorAt(1, QColor(10, 10, 30));
+  painter.fillRect(rect(), bgGradient);
+  painter.setPen(QPen(Qt::white, 3));
+  painter.drawRect(0, 0, 300, 600);
+  painter.drawRect(300, 0, 200, 600);
+  painter.drawText(305, 20, QString("Score: %1").arg(gameState.score));
+  painter.drawText(305, 40, QString("Level: %1").arg(gameState.level));
 
   int cellSize = 30;
-  painter.setPen(Qt::gray);
-  for (int y = 0; y < 20; ++y) {
-    for (int x = 0; x < 10; ++x) {
-      QRect cellRect(x * cellSize, y * cellSize, cellSize, cellSize);
-      painter.drawRect(cellRect);
-    }
-  }
+  int margin = 4;
+  int circleSize = cellSize - 2 * margin;
 
-  GameInfo_t gameState = controller_->getGameState();
   if (gameState.field) {
     for (int y = 0; y < 20; ++y) {
       for (int x = 0; x < 10; ++x) {
-        QRect cellRect(x * cellSize, y * cellSize, cellSize, cellSize);
+        QRect circleRect(x * cellSize + margin, y * cellSize + margin,
+                         circleSize, circleSize);
+
         if (gameState.field[y][x] == 1) {
-          painter.fillRect(cellRect, Qt::green);
+          QRadialGradient gradient(circleRect.center(), circleSize / 2);
+          gradient.setColorAt(0,
+                              QColor(120, 255, 120));  // Светло-зеленый центр
+          gradient.setColorAt(0.7, QColor(60, 200, 60));  // Средний зеленый
+          gradient.setColorAt(1, QColor(40, 160, 40));    // Темно-зеленый край
+
+          painter.setBrush(gradient);
+          painter.setPen(QPen(QColor(30, 120, 30), 2));  // Темная обводка
+          painter.drawEllipse(circleRect);
         } else if (gameState.field[y][x] == 2) {
-          painter.fillRect(cellRect, Qt::red);
+          // Градиент для еды
+          QRadialGradient gradient(circleRect.center(), circleSize / 2);
+          gradient.setColorAt(0,
+                              QColor(255, 150, 150));  // Светло-красный центр
+          gradient.setColorAt(0.7, QColor(255, 80, 80));  // Средний красный
+          gradient.setColorAt(1, QColor(200, 50, 50));    // Темно-красный край
+
+          painter.setBrush(gradient);
+          painter.setPen(QPen(QColor(180, 40, 40), 2));  // Темная обводка
+          painter.drawEllipse(circleRect);
         }
       }
     }
-
-    // ВАЖНО: ОЧИСТКА ПАМЯТИ!
-    for (int i = 0; i < 20; ++i) {
-      delete[] gameState.field[i];
-    }
-    delete[] gameState.field;
   }
 }
 
