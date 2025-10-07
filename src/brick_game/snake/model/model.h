@@ -8,10 +8,12 @@ class Model {
   static const int FIELD_HEIGHT = 20;
 
  private:
+  void init_game();
   GameInfo_t gameState_;
   Point snake[FIELD_WIDTH * FIELD_HEIGHT];
   int snakeLen;
   UserAction_t direction;
+  UserAction_t nextDirection;
   Point apple;
 
  public:
@@ -21,10 +23,11 @@ class Model {
   GameInfo_t& getGameState();
   void updateField();
   void moveSnake();
-  bool checkAppleCollision();
-  void checkWallCollision();
+  bool checkAppleCollision(Point head);
+  bool checkWallCollision(Point head);
   void increaseSpeed();
   void spawnApple();
+  void resetGame();
 };
 
 #endif

@@ -13,7 +13,7 @@ typedef enum {
 } UserAction_t;
 
 typedef struct {
-  int **field;
+  int **field = nullptr;
   int **next = nullptr;
   int score;
   int high_score;

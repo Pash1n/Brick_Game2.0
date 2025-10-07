@@ -1,5 +1,6 @@
 #include "view.h"
 
+#include <QApplication>
 #include <QPainter>
 
 #include "../controller/controller.h"
@@ -19,7 +20,7 @@ View::View(Controller* controller, QWidget* parent)
 }
 
 void View::paintEvent(QPaintEvent* event) {
-    GameInfo_t gameState = controller_->controllerGetGameState();
+  GameInfo_t gameState = controller_->controllerGetGameState();
   if (gameTimer_->interval() != gameState.speed) {
     gameTimer_->setInterval(gameState.speed);
   }
@@ -42,7 +43,7 @@ void View::paintEvent(QPaintEvent* event) {
   int margin = 4;
   int circleSize = cellSize - 2 * margin;
 
-  if (gameState.field) {
+  if (gameState.pause == 0) {
     for (int y = 0; y < 20; ++y) {
       for (int x = 0; x < 10; ++x) {
         QRect circleRect(x * cellSize + margin, y * cellSize + margin,
@@ -72,10 +73,25 @@ void View::paintEvent(QPaintEvent* event) {
         }
       }
     }
+  } else if (gameState.pause == 1) {
+    painter.drawText(140, 200, "WELCOME");
+    painter.drawText(80, 220, "PRESS ENTER to START GAME");
+  } else if (gameState.pause == 2) {
+    painter.drawText(140, 200, "PAUSE");
+    painter.drawText(80, 220, "PRESS 'P' BUTTON to CONTINUE");
+  } else if (gameState.pause == 3) {
+    painter.drawText(140, 200, "YOU LOSE");
+    painter.drawText(80, 220, "PRESS ENTER to START AGAIN");
+    painter.drawText(80, 240, "PRESS 'Q' button to EXIT");
+  } else if (gameState.pause == 4) {
+    painter.drawText(140, 200, "EXIT ?");
+    painter.drawText(140, 220, "ARE YOU SURE ?");
+    painter.drawText(140, 240, "'Q' - Exit, 'ENTER' - continue");
   }
 }
 
 void View::keyPressEvent(QKeyEvent* event) {
+  GameInfo_t& state = controller_->controllerGetGameState();
   switch (event->key()) {
     case Qt::Key_Left:
       controller_->handleUserAction(Left);
@@ -89,6 +105,18 @@ void View::keyPressEvent(QKeyEvent* event) {
     case Qt::Key_Down:
       controller_->handleUserAction(Down);
       break;
+    case Qt::Key_P:
+      controller_->handleUserAction(Pause);
+      break;
+    case Qt::Key_Return:
+    case Qt::Key_Enter:
+      controller_->handleUserAction(Start);
+      break;
+    case Qt::Key_Q:
+      if (state.pause == 4) {
+        QApplication::quit();
+      }
+      controller_->handleUserAction(Terminate);
   }
   update();
 }
