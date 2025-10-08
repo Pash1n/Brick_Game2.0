@@ -25,7 +25,8 @@ void Model::init_game() {
   direction = Up;
   nextDirection = Up;
   oldSpeed = gameState_.speed;
-  bool boosted = false;
+  boosted = false;
+  goQuit = false;
   gameState_.pause = 1;
   gameState_.level = 1;
   gameState_.speed = 550;
@@ -34,12 +35,15 @@ void Model::init_game() {
   for (int i = 0; i < FIELD_HEIGHT; ++i) {
     gameState_.field[i] = new int[FIELD_WIDTH]();
   }
-  spawnApple();
+  
   gameState_.field[apple.x][apple.y] = 2;
   snake[0] = Point(16, 5);
   snake[1] = Point(17, 5);
   snake[2] = Point(18, 5);
   snake[3] = Point(19, 5);
+
+  spawnApple();
+  updateField();
 }
 
 GameInfo_t& Model::getGameState() { return gameState_; }
@@ -67,12 +71,13 @@ void Model::moveSnake() {
   if (direction == Down) headSnake.x++;
   if (direction == Left) headSnake.y--;
   if (direction == Right) headSnake.y++;
+  
   if (!checkWallCollision(headSnake) && !checkSnakeCollision(headSnake)) {
+    checkAppleCollision(headSnake);
     for (int i = snakeLen - 1; i > 0; --i) {
       snake[i] = snake[i - 1];
     }
     snake[0] = headSnake;
-    checkAppleCollision(headSnake);
     updateField();
   }
 }
@@ -156,13 +161,15 @@ void Model::resetGame() {
 }
 
 void Model::boostSpeed() {
-  if (gameState_.speed > 200) {
-    oldSpeed = gameState_.speed;
-    gameState_.speed = 200;
-    boosted = true;
-  } else {
-    gameState_.speed = oldSpeed;
-    boosted = false;
+  if(!gameState_.pause) {
+    if (gameState_.speed > 200) {
+      oldSpeed = gameState_.speed;
+      gameState_.speed = 200;
+      boosted = true;
+    } else {
+      gameState_.speed = oldSpeed;
+      boosted = false;
+    }
   }
 }
 
@@ -183,11 +190,12 @@ void Model::handlePauseAction() {
 }
 bool Model::handleTerminateAction() {
   if (gameState_.pause != 4 && gameState_.pause != 3) {
+    printf("quit %d", goQuit);
     gameState_.pause = 4;
   } else {
-    quit = true;
+    goQuit = true;
   }
-  return quit;
+  return goQuit;
 }
 void Model::handleDirectionInput(UserAction_t action) {
   if (action == Up && direction != Down || action == Down && direction != Up ||

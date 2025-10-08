@@ -1,8 +1,5 @@
 #include "view.h"
 
-#include <QApplication>
-#include <QPainter>
-
 #include "../controller/controller.h"
 
 using namespace s21;
@@ -17,7 +14,7 @@ View::View(Controller* controller, QWidget* parent)
     controller_->updateGame();  // ОБНОВЛЯЕМ ИГРУ
     update();                   // ПЕРЕРИСОВЫВАЕМ ЭКРАН
   });
-  gameTimer_->start(gameState.speed);  // Таймер срабатывает каждые 200 мс
+  gameTimer_->start(gameState.speed);  // Таймер срабатывает каждые мс
 }
 
 void View::paintEvent(QPaintEvent* event) {
@@ -76,22 +73,22 @@ void View::paintEvent(QPaintEvent* event) {
       }
     }
   } else if (gameState.pause == 1) {
-    painter.drawText(140, 200, "WELCOME");
-    painter.drawText(80, 220, "PRESS ENTER to START GAME");
+    painter.drawText(110, 200, "WELCOME");
+    painter.drawText(50, 220, "PRESS ENTER to START GAME");
   } else if (gameState.pause == 2) {
-    painter.drawText(140, 200, "PAUSE");
-    painter.drawText(80, 220, "PRESS 'P' BUTTON to CONTINUE");
+    painter.drawText(130, 200, "PAUSE");
+    painter.drawText(40, 220, "PRESS 'P' BUTTON to CONTINUE");
   } else if (gameState.pause == 3) {
-    painter.drawText(140, 200, "YOU LOSE");
-    painter.drawText(80, 220, "PRESS ENTER to START AGAIN");
-    painter.drawText(80, 240, "PRESS 'Q' button to EXIT");
+    painter.drawText(120, 200, "YOU LOSE");
+    painter.drawText(50, 220, "PRESS ENTER to START AGAIN");
+    painter.drawText(70, 240, "PRESS 'Q' button to EXIT");
   } else if (gameState.pause == 4) {
     painter.drawText(140, 200, "EXIT ?");
-    painter.drawText(140, 220, "ARE YOU SURE ?");
-    painter.drawText(140, 240, "'Q' - Exit, 'ENTER' - continue");
+    painter.drawText(100, 220, "ARE YOU SURE ?");
+    painter.drawText(60, 240, "'Q' - Exit, 'ENTER' - continue");
   } else if (gameState.pause == 5) {
-    painter.drawText(140, 240, "ARE YOU CRAZY !?");
-    painter.drawText(140, 260, "YOU WIN!!!");
+    painter.drawText(110, 240, "ARE YOU CRAZY!?");
+    painter.drawText(120, 260, "YOU WIN!!!");
   }
 }
 

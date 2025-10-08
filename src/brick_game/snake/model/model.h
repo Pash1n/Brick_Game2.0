@@ -16,7 +16,7 @@ class Model {
   int snakeLen;
   int oldSpeed;
   bool boosted;
-  bool quit;
+  bool goQuit;
   UserAction_t direction;
   UserAction_t nextDirection;
   Point apple;
