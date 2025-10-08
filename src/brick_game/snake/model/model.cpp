@@ -1,5 +1,6 @@
 #include "model.h"
-
+#include <iostream>
+#include <fstream>
 #include <time.h>
 
 #include <random>
@@ -27,6 +28,11 @@ void Model::init_game() {
   oldSpeed = gameState_.speed;
   boosted = false;
   goQuit = false;
+  std::fstream in("highscore.hsc");
+  if(in.is_open()) {
+    in >> gameState_.high_score;
+  }
+  in.close();
   gameState_.pause = 1;
   gameState_.level = 1;
   gameState_.speed = 550;
@@ -35,7 +41,9 @@ void Model::init_game() {
   for (int i = 0; i < FIELD_HEIGHT; ++i) {
     gameState_.field[i] = new int[FIELD_WIDTH]();
   }
-  
+  for(int i = 0; i < MAX_LEN_SNAKE; ++i) {
+    snake[i] = Point();
+  }
   gameState_.field[apple.x][apple.y] = 2;
   snake[0] = Point(16, 5);
   snake[1] = Point(17, 5);
@@ -79,6 +87,8 @@ void Model::moveSnake() {
     }
     snake[0] = headSnake;
     updateField();
+  } else {
+    gameOver();
   }
 }
 
@@ -101,24 +111,31 @@ bool Model::checkAppleCollision(Point head) {
 }
 
 bool Model::checkWallCollision(Point head) {
-  bool res = false;
-  if (head.x >= FIELD_HEIGHT || head.y >= FIELD_WIDTH || head.x < 0 ||
-      head.y < 0) {
-    gameState_.pause = 3;
-    res = true;
-  }
+  bool res = head.x >= FIELD_HEIGHT || head.y >= FIELD_WIDTH || head.x < 0 ||
+      head.y < 0;
   return res;
 }
 
 bool Model::checkSnakeCollision(Point head) {
   bool res = false;
   for (int i = 3; i < getSnakeLen() && !res; ++i) {
-    if (head.x == snake[i].x && head.y == snake[i].y) {
-      res = true;
-      gameState_.pause = 3;
-    }
+    res = head.x == snake[i].x && head.y == snake[i].y;
   }
   return res;
+}
+
+void Model::gameOver() {
+  gameState_.pause = 3;
+  if(gameState_.high_score < gameState_.score) {
+    gameState_.high_score = gameState_.score;
+    std::ofstream out("highscore.hsc");
+    if(out.is_open()) {
+      out << gameState_.high_score << std::endl;
+    }
+    out.close();
+
+  }
+
 }
 
 void Model::spawnApple() {

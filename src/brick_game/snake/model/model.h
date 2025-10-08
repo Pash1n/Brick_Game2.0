@@ -6,8 +6,7 @@
 namespace s21 {
 
 class Model {
-  static const int FIELD_WIDTH = 10;
-  static const int FIELD_HEIGHT = 20;
+
 
  private:
   void init_game();
@@ -39,7 +38,7 @@ class Model {
   void handleDirectionInput(UserAction_t action);
   int getSnakeLen();
   void boostSpeed();
-  bool getQuit();
+  void gameOver();
 };
 }  // namespace s21
 #endif

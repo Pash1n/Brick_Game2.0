@@ -1,6 +1,11 @@
 #ifndef TYPES_H
 #define TYPES_H
 
+#define FIELD_WIDTH 10
+#define FIELD_HEIGHT 20
+#define MAX_LEN_SNAKE 200
+
+
 namespace s21 {
 
 typedef enum {
@@ -27,7 +32,7 @@ typedef struct {
 struct Point {
   int x;
   int y;
-  Point() = default;
+  Point() : x(0), y(0) {}
   Point(int x, int y) : x(x), y(y) {}
 };
 }  // namespace s21
