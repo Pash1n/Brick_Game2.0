@@ -10,7 +10,7 @@ using namespace s21;
 View::View(Controller* controller, QWidget* parent)
     : QWidget(parent), controller_(controller) {
   GameInfo_t gameState = controller_->getGameState();
-  setFixedSize(500, 600);
+  setFixedSize(WINDOW_WIDTH, WINDOW_HEIGHT);
   setFocusPolicy(Qt::StrongFocus);  // ВАЖНО: разрешаем фокус для клавиш
   gameTimer_ = new QTimer(this);
   connect(gameTimer_, &QTimer::timeout, this, [this]() {
@@ -24,6 +24,9 @@ void View::paintEvent(QPaintEvent* event) {
   GameInfo_t gameState = controller_->getGameState();
   QPainter painter(this);
   painter.setRenderHint(QPainter::Antialiasing);
+  if (gameTimer_->interval() != gameState.speed) {
+    gameTimer_->setInterval(gameState.speed);
+  }
 
   // Градиентный фон
   painter.drawLine(150, 0, 150, 100);
@@ -86,6 +89,9 @@ void View::paintEvent(QPaintEvent* event) {
     painter.drawText(140, 200, "EXIT ?");
     painter.drawText(140, 220, "ARE YOU SURE ?");
     painter.drawText(140, 240, "'Q' - Exit, 'ENTER' - continue");
+  } else if (gameState.pause == 5) {
+    painter.drawText(140, 240, "ARE YOU CRAZY !?");
+    painter.drawText(140, 260, "YOU WIN!!!");
   }
 }
 
@@ -120,9 +126,6 @@ void View::keyPressEvent(QKeyEvent* event) {
     case Qt::Key_Space:
       controller_->handleUserAction(Action);
       break;
-  }
-  if (gameTimer_->interval() != state.speed) {
-    gameTimer_->setInterval(state.speed);
   }
 
   update();

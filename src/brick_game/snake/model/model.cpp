@@ -182,8 +182,7 @@ void Model::handlePauseAction() {
   }
 }
 bool Model::handleTerminateAction() {
-  bool quit = false;
-  if (gameState_.pause != 4) {
+  if (gameState_.pause != 4 && gameState_.pause != 3) {
     gameState_.pause = 4;
   } else {
     quit = true;

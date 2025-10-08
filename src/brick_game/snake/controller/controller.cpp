@@ -26,7 +26,6 @@ void Controller::handleUserAction(UserAction_t action) {
       break;
     case Action:
       model_->boostSpeed();
-      updateGame();
       break;
     case Left:
     case Right:

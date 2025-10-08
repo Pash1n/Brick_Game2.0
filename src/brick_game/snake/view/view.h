@@ -14,6 +14,13 @@
 #include "../common/types.h"
 #include "../controller/controller.h"
 
+#define WINDOW_HEIGHT 600
+#define WINDOW_WIDTH 500
+
+#define CELL_SIZE 30
+#define MARGIN 4
+#define CIRCLE_SIZE CELL_SIZE - 2 * MARGIN
+
 namespace s21 {
 
 class View : public QWidget {
@@ -23,6 +30,8 @@ class View : public QWidget {
   void keyPressEvent(QKeyEvent* event);
 
  private:
+  void drawGame(UserAction_t state);
+  void drawField();
   Controller* controller_;
   QTimer* gameTimer_;
 };
