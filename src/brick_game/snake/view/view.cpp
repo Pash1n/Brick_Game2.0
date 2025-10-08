@@ -5,10 +5,11 @@
 
 #include "../controller/controller.h"
 
+using namespace s21;
+
 View::View(Controller* controller, QWidget* parent)
     : QWidget(parent), controller_(controller) {
-  GameInfo_t gameState = controller_->controllerGetGameState();
-  printf("%d\n", gameState.speed);
+  GameInfo_t gameState = controller_->getGameState();
   setFixedSize(500, 600);
   setFocusPolicy(Qt::StrongFocus);  // ВАЖНО: разрешаем фокус для клавиш
   gameTimer_ = new QTimer(this);
@@ -20,10 +21,7 @@ View::View(Controller* controller, QWidget* parent)
 }
 
 void View::paintEvent(QPaintEvent* event) {
-  GameInfo_t gameState = controller_->controllerGetGameState();
-  if (gameTimer_->interval() != gameState.speed) {
-    gameTimer_->setInterval(gameState.speed);
-  }
+  GameInfo_t gameState = controller_->getGameState();
   QPainter painter(this);
   painter.setRenderHint(QPainter::Antialiasing);
 
@@ -38,6 +36,7 @@ void View::paintEvent(QPaintEvent* event) {
   painter.drawRect(300, 0, 200, 600);
   painter.drawText(305, 20, QString("Score: %1").arg(gameState.score));
   painter.drawText(305, 40, QString("Level: %1").arg(gameState.level));
+  painter.drawText(305, 60, QString("Speed: %1").arg(gameState.speed));
 
   int cellSize = 30;
   int margin = 4;
@@ -91,7 +90,7 @@ void View::paintEvent(QPaintEvent* event) {
 }
 
 void View::keyPressEvent(QKeyEvent* event) {
-  GameInfo_t& state = controller_->controllerGetGameState();
+  GameInfo_t& state = controller_->getGameState();
   switch (event->key()) {
     case Qt::Key_Left:
       controller_->handleUserAction(Left);
@@ -113,10 +112,18 @@ void View::keyPressEvent(QKeyEvent* event) {
       controller_->handleUserAction(Start);
       break;
     case Qt::Key_Q:
-      if (state.pause == 4) {
+      controller_->handleUserAction(Terminate);
+      if (controller_->getQuit()) {
         QApplication::quit();
       }
-      controller_->handleUserAction(Terminate);
+      break;
+    case Qt::Key_Space:
+      controller_->handleUserAction(Action);
+      break;
   }
+  if (gameTimer_->interval() != state.speed) {
+    gameTimer_->setInterval(state.speed);
+  }
+
   update();
 }

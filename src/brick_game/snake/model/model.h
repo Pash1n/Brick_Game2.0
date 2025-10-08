@@ -3,6 +3,8 @@
 
 #include "../common/types.h"
 
+namespace s21 {
+
 class Model {
   static const int FIELD_WIDTH = 10;
   static const int FIELD_HEIGHT = 20;
@@ -12,6 +14,8 @@ class Model {
   GameInfo_t gameState_;
   Point snake[FIELD_WIDTH * FIELD_HEIGHT];
   int snakeLen;
+  int oldSpeed;
+  bool boosted;
   UserAction_t direction;
   UserAction_t nextDirection;
   Point apple;
@@ -19,15 +23,22 @@ class Model {
  public:
   Model();
   ~Model();
-  void userInput(UserAction_t action, bool hold);
   GameInfo_t& getGameState();
   void updateField();
   void moveSnake();
   bool checkAppleCollision(Point head);
   bool checkWallCollision(Point head);
+  bool checkSnakeCollision(Point head);
   void increaseSpeed();
   void spawnApple();
   void resetGame();
+  void handleStartAction();
+  void handlePauseAction();
+  bool handleTerminateAction();
+  void handleDirectionInput(UserAction_t action);
+  int getSnakeLen();
+  void boostSpeed();
+  bool getQuit();
 };
-
+}  // namespace s21
 #endif

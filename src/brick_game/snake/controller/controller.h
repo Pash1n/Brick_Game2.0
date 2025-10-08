@@ -4,21 +4,24 @@
 #include "../common/types.h"
 #include "../model/model.h"
 
+namespace s21 {
+
 class Model;  // Предварительное объявление (говорим компилятору что класс Model
               // существует)
 
 class Controller {
  private:
   Model* model_;
+  bool quit = false;
 
  public:
-  Controller();         // Конструктор
-  void updateGame();    // Обновить игру (будет вызываться по таймеру)
-  void startNewGame();  // Начать новую игру
-  GameInfo_t&
-  controllerGetGameState();  // Получить текущее состояние игры для отрисовки
+  Controller();  // Конструктор
+  void updateGame();
+  bool getQuit();
+  GameInfo_t& getGameState();  // Получить текущее состояние игры для отрисовки
   void handleUserAction(
       UserAction_t action);  // Обработать действие пользователя (клавиши)
 };
+}  // namespace s21
 
 #endif

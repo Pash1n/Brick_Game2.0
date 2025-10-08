@@ -1,54 +1,48 @@
 #include "controller.h"
 
-#include <stdio.h>
+#include "../model/model.h"
 
-#include "../model/model.h"  // Закомментил пока
+using namespace s21;
 
-Controller::Controller() { model_ = new Model(); }
-
-void Controller::startNewGame() {
-  // if (model_) // Будем запускать новую игру
+Controller::Controller() {
+  model_ = new Model();
+  quit = false;
 }
 
-GameInfo_t& Controller::controllerGetGameState() {
+GameInfo_t& Controller::getGameState() {
   return model_->getGameState();  // Берем состояние игры у Model
 }
 
 void Controller::handleUserAction(UserAction_t action) {
-  GameInfo_t& state = controllerGetGameState();
   switch (action) {
     case Start:
-      if (state.pause == 1 || state.pause == 4) {
-        state.pause = 0;
-      } else if (state.pause == 3) {
-        model_->resetGame();
-        state.pause = 0;
-      }
+      model_->handleStartAction();
       break;
     case Pause:
-      if (state.pause == 2) {
-        state.pause = 0;
-        break;
-      } else if (state.pause == 0) {
-        state.pause = 2;
-      }
+      model_->handlePauseAction();
       break;
     case Terminate:
-      if (state.pause != 4) {
-        state.pause = 4;
-      }
+      quit = model_->handleTerminateAction();
       break;
-  }
-  if (model_) {
-    model_->userInput(action, false);
+    case Action:
+      model_->boostSpeed();
+      updateGame();
+      break;
+    case Left:
+    case Right:
+    case Up:
+    case Down:
+      model_->handleDirectionInput(action);
+      break;
   }
 }
 
 void Controller::updateGame() {
   GameInfo_t& gameState = model_->getGameState();
-  printf("%d", gameState.pause);
   if (!gameState.pause && gameState.field) {
     model_->moveSnake();
     model_->updateField();
   }
 }
+
+bool Controller::getQuit() { return quit; }

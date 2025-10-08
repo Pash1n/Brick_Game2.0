@@ -1,6 +1,8 @@
 #ifndef TYPES_H
 #define TYPES_H
 
+namespace s21 {
+
 typedef enum {
   Start,
   Pause,
@@ -28,5 +30,6 @@ struct Point {
   Point() = default;
   Point(int x, int y) : x(x), y(y) {}
 };
+}  // namespace s21
 
 #endif

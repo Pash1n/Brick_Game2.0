@@ -4,6 +4,8 @@
 
 #include <random>
 
+using namespace s21;
+
 Model::Model() { init_game(); }
 
 Model::~Model() {
@@ -22,9 +24,11 @@ void Model::init_game() {
   snakeLen = 4;
   direction = Up;
   nextDirection = Up;
+  oldSpeed = gameState_.speed;
+  bool boosted = false;
   gameState_.pause = 1;
   gameState_.level = 1;
-  gameState_.speed = 500;
+  gameState_.speed = 550;
   gameState_.score = 0;
   gameState_.field = new int*[FIELD_HEIGHT];
   for (int i = 0; i < FIELD_HEIGHT; ++i) {
@@ -63,7 +67,7 @@ void Model::moveSnake() {
   if (direction == Down) headSnake.x++;
   if (direction == Left) headSnake.y--;
   if (direction == Right) headSnake.y++;
-  if (!checkWallCollision(headSnake)) {
+  if (!checkWallCollision(headSnake) && !checkSnakeCollision(headSnake)) {
     for (int i = snakeLen - 1; i > 0; --i) {
       snake[i] = snake[i - 1];
     }
@@ -73,13 +77,6 @@ void Model::moveSnake() {
   }
 }
 
-void Model::userInput(UserAction_t action, bool hold) {
-  if (action == Up && direction != Down || action == Down && direction != Up ||
-      action == Left && direction != Right ||
-      action == Right && direction != Left) {
-    nextDirection = action;
-  }
-}
 bool Model::checkAppleCollision(Point head) {
   bool res = false;
   if (head.x == apple.x && head.y == apple.y) {
@@ -87,8 +84,10 @@ bool Model::checkAppleCollision(Point head) {
     snakeLen++;
     gameState_.score++;
     if (gameState_.score % 5 == 0) {
-      gameState_.level++;
-      increaseSpeed();
+      if (gameState_.level < 10) {
+        gameState_.level++;
+        increaseSpeed();
+      }
     }
     res = true;
     spawnApple();
@@ -105,6 +104,18 @@ bool Model::checkWallCollision(Point head) {
   }
   return res;
 }
+
+bool Model::checkSnakeCollision(Point head) {
+  bool res = false;
+  for (int i = 3; i < getSnakeLen() && !res; ++i) {
+    if (head.x == snake[i].x && head.y == snake[i].y) {
+      res = true;
+      gameState_.pause = 3;
+    }
+  }
+  return res;
+}
+
 void Model::spawnApple() {
   bool onSnake = true;
   while (onSnake) {
@@ -120,10 +131,18 @@ void Model::spawnApple() {
 }
 
 void Model::increaseSpeed() {
-  if (gameState_.speed > 50) {
-    gameState_.speed -= 50;
+  if (boosted == true) {
+    if (oldSpeed > 100) {
+      oldSpeed -= 50;
+    }
+  } else {
+    if (gameState_.speed > 100) {
+      gameState_.speed -= 50;
+    }
   }
 }
+
+int Model::getSnakeLen() { return snakeLen; }
 
 void Model::resetGame() {
   if (gameState_.field) {
@@ -134,4 +153,47 @@ void Model::resetGame() {
     gameState_.field = nullptr;
   }
   init_game();
+}
+
+void Model::boostSpeed() {
+  if (gameState_.speed > 200) {
+    oldSpeed = gameState_.speed;
+    gameState_.speed = 200;
+    boosted = true;
+  } else {
+    gameState_.speed = oldSpeed;
+    boosted = false;
+  }
+}
+
+void Model::handleStartAction() {
+  if (gameState_.pause == 1 || gameState_.pause == 4) {
+    gameState_.pause = 0;
+  } else if (gameState_.pause == 3) {
+    resetGame();
+    gameState_.pause = 0;
+  }
+}
+void Model::handlePauseAction() {
+  if (gameState_.pause == 2) {
+    gameState_.pause = 0;
+  } else if (gameState_.pause == 0) {
+    gameState_.pause = 2;
+  }
+}
+bool Model::handleTerminateAction() {
+  bool quit = false;
+  if (gameState_.pause != 4) {
+    gameState_.pause = 4;
+  } else {
+    quit = true;
+  }
+  return quit;
+}
+void Model::handleDirectionInput(UserAction_t action) {
+  if (action == Up && direction != Down || action == Down && direction != Up ||
+      action == Left && direction != Right ||
+      action == Right && direction != Left) {
+    nextDirection = action;
+  }
 }
