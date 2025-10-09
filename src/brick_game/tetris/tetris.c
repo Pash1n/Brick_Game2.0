@@ -16,7 +16,7 @@ int main() {
   int exit = 0;
   int figure[4][4] = {{0}};
   int ver = 0;
-  int hor = FIELD_WIDTH / 4 - 2;
+  int hor = FIELD_WIDTH / 3;
   double last_tick = get_time();
   int button = 0;
   while (!exit) {
