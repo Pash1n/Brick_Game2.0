@@ -26,7 +26,6 @@ void View::paintEvent(QPaintEvent* event) {
   }
 
   // Градиентный фон
-  painter.drawLine(150, 0, 150, 100);
   QLinearGradient bgGradient(0, 0, 0, height());
   bgGradient.setColorAt(0, QColor(30, 30, 60));
   bgGradient.setColorAt(1, QColor(10, 10, 30));
@@ -37,7 +36,8 @@ void View::paintEvent(QPaintEvent* event) {
   painter.drawText(305, 20, QString("Score: %1").arg(gameState.score));
   painter.drawText(305, 40, QString("Level: %1").arg(gameState.level));
   painter.drawText(305, 60, QString("Speed: %1").arg(gameState.speed));
-  painter.drawText(305, 580, QString("Highscore: %1").arg(gameState.high_score));
+  painter.drawText(305, 580,
+                   QString("Highscore: %1").arg(gameState.high_score));
 
   int cellSize = 30;
   int margin = 4;
@@ -70,6 +70,16 @@ void View::paintEvent(QPaintEvent* event) {
           painter.setBrush(gradient);
           painter.setPen(QPen(QColor(180, 40, 40), 2));  // Темная обводка
           painter.drawEllipse(circleRect);
+        } else if (gameState.field[y][x] == 3) {
+          QRadialGradient gradient(circleRect.center(), circleSize / 2);
+          gradient.setColorAt(0, QColor(30, 90, 30));    // Светло-зеленый центр
+          gradient.setColorAt(0.7, QColor(20, 70, 20));  // Средний зеленый
+          gradient.setColorAt(1, QColor(10, 50, 10));    // Темно-зеленый край
+
+          painter.setBrush(gradient);
+          painter.setPen(QPen(QColor(rand() % 255, rand() % 255, rand() % 255),
+                              3));  // Темная обводка
+          painter.drawEllipse(circleRect);
         }
       }
     }
@@ -81,8 +91,8 @@ void View::paintEvent(QPaintEvent* event) {
     painter.drawText(40, 220, "Press 'P' button to CONTINUE");
   } else if (gameState.pause == 3) {
     painter.drawText(120, 200, "YOU LOSE");
-    painter.drawText(50, 220, "Press ENTER to START AGAIN");
-    painter.drawText(70, 240, "Press 'Q' button to EXIT");
+    painter.drawText(60, 220, "Press ENTER to START AGAIN");
+    painter.drawText(80, 240, "Press 'Q' button to EXIT");
     painter.drawText(120, 300, "Your Score:");
     painter.drawText(147, 320, QString("%1").arg(gameState.score));
     painter.drawText(120, 380, "High Score:");
@@ -101,32 +111,32 @@ void View::keyPressEvent(QKeyEvent* event) {
   GameInfo_t& state = controller_->getGameState();
   switch (event->key()) {
     case Qt::Key_Left:
-      controller_->handleUserAction(Left);
+      controller_->userInput(Left, false);
       break;
     case Qt::Key_Right:
-      controller_->handleUserAction(Right);
+      controller_->userInput(Right, false);
       break;
     case Qt::Key_Up:
-      controller_->handleUserAction(Up);
+      controller_->userInput(Up, false);
       break;
     case Qt::Key_Down:
-      controller_->handleUserAction(Down);
+      controller_->userInput(Down, false);
       break;
     case Qt::Key_P:
-      controller_->handleUserAction(Pause);
+      controller_->userInput(Pause, false);
       break;
     case Qt::Key_Return:
     case Qt::Key_Enter:
-      controller_->handleUserAction(Start);
+      controller_->userInput(Start, false);
       break;
     case Qt::Key_Q:
-      controller_->handleUserAction(Terminate);
+      controller_->userInput(Terminate, false);
       if (controller_->getQuit()) {
         QApplication::quit();
       }
       break;
     case Qt::Key_Space:
-      controller_->handleUserAction(Action);
+      controller_->userInput(Action, false);
       break;
   }
 

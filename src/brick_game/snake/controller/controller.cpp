@@ -10,19 +10,19 @@ Controller::Controller() {
 }
 
 GameInfo_t& Controller::getGameState() {
-  return model_->getGameState();  // Берем состояние игры у Model
+  return model_->updateCurrentState();  // Берем состояние игры у Model
 }
 
-void Controller::handleUserAction(UserAction_t action) {
+void Controller::userInput(UserAction_t action, bool hold) {
   switch (action) {
     case Start:
-      model_->handleStartAction();
+      model_->StartAction();
       break;
     case Pause:
-      model_->handlePauseAction();
+      model_->PauseAction();
       break;
     case Terminate:
-      quit = model_->handleTerminateAction();
+      quit = model_->TerminateAction();
       break;
     case Action:
       model_->boostSpeed();
@@ -31,13 +31,13 @@ void Controller::handleUserAction(UserAction_t action) {
     case Right:
     case Up:
     case Down:
-      model_->handleDirectionInput(action);
+      model_->DirectionInput(action);
       break;
   }
 }
 
 void Controller::updateGame() {
-  GameInfo_t& gameState = model_->getGameState();
+  GameInfo_t& gameState = model_->updateCurrentState();
   if (!gameState.pause && gameState.field) {
     model_->moveSnake();
     model_->updateField();

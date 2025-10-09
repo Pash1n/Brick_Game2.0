@@ -3,19 +3,16 @@
 
 #include <QApplication>
 #include <QKeyEvent>
-#include <QLinearGradient>  // Добавьте это
-#include <QPaintEvent>      // Добавьте это
+#include <QLinearGradient>
+#include <QPaintEvent>
 #include <QPainter>
-#include <QPen>             // Добавьте это
-#include <QRadialGradient>  // Добавьте это
+#include <QPen>
+#include <QRadialGradient>
 #include <QTimer>
 #include <QWidget>
 
 #include "../common/types.h"
 #include "../controller/controller.h"
-
-#define WINDOW_HEIGHT 600
-#define WINDOW_WIDTH 500
 
 #define CELL_SIZE 30
 #define MARGIN 4

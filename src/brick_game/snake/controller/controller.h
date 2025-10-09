@@ -19,8 +19,8 @@ class Controller {
   void updateGame();
   bool getQuit();
   GameInfo_t& getGameState();  // Получить текущее состояние игры для отрисовки
-  void handleUserAction(
-      UserAction_t action);  // Обработать действие пользователя (клавиши)
+  void userInput(UserAction_t action,
+                 bool hold);  // Обработать действие пользователя (клавиши)
 };
 }  // namespace s21
 

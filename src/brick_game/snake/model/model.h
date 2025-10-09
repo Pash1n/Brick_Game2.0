@@ -6,8 +6,6 @@
 namespace s21 {
 
 class Model {
-
-
  private:
   void init_game();
   GameInfo_t gameState_;
@@ -23,7 +21,7 @@ class Model {
  public:
   Model();
   ~Model();
-  GameInfo_t& getGameState();
+  GameInfo_t& updateCurrentState();
   void updateField();
   void moveSnake();
   bool checkAppleCollision(Point head);
@@ -32,11 +30,10 @@ class Model {
   void increaseSpeed();
   void spawnApple();
   void resetGame();
-  void handleStartAction();
-  void handlePauseAction();
-  bool handleTerminateAction();
-  void handleDirectionInput(UserAction_t action);
-  int getSnakeLen();
+  void StartAction();
+  void PauseAction();
+  bool TerminateAction();
+  void DirectionInput(UserAction_t action);
   void boostSpeed();
   void gameOver();
 };

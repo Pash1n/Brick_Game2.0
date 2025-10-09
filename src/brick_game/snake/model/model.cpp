@@ -1,8 +1,9 @@
 #include "model.h"
-#include <iostream>
-#include <fstream>
+
 #include <time.h>
 
+#include <fstream>
+#include <iostream>
 #include <random>
 
 using namespace s21;
@@ -29,7 +30,7 @@ void Model::init_game() {
   boosted = false;
   goQuit = false;
   std::fstream in("highscore.hsc");
-  if(in.is_open()) {
+  if (in.is_open()) {
     in >> gameState_.high_score;
   }
   in.close();
@@ -41,7 +42,7 @@ void Model::init_game() {
   for (int i = 0; i < FIELD_HEIGHT; ++i) {
     gameState_.field[i] = new int[FIELD_WIDTH]();
   }
-  for(int i = 0; i < MAX_LEN_SNAKE; ++i) {
+  for (int i = 0; i < MAX_LEN_SNAKE; ++i) {
     snake[i] = Point();
   }
   gameState_.field[apple.x][apple.y] = 2;
@@ -54,7 +55,7 @@ void Model::init_game() {
   updateField();
 }
 
-GameInfo_t& Model::getGameState() { return gameState_; }
+GameInfo_t& Model::updateCurrentState() { return gameState_; }
 
 void Model::updateField() {
   for (int i = 0; i < FIELD_HEIGHT; ++i) {
@@ -62,7 +63,8 @@ void Model::updateField() {
       gameState_.field[i][j] = 0;
     }
   }
-  for (int i = 0; i < snakeLen; ++i) {
+  gameState_.field[snake[0].x][snake[0].y] = 3;
+  for (int i = 1; i < snakeLen; ++i) {
     gameState_.field[snake[i].x][snake[i].y] = 1;
   }
 
@@ -79,14 +81,13 @@ void Model::moveSnake() {
   if (direction == Down) headSnake.x++;
   if (direction == Left) headSnake.y--;
   if (direction == Right) headSnake.y++;
-  
+
   if (!checkWallCollision(headSnake) && !checkSnakeCollision(headSnake)) {
     checkAppleCollision(headSnake);
     for (int i = snakeLen - 1; i > 0; --i) {
       snake[i] = snake[i - 1];
     }
     snake[0] = headSnake;
-    updateField();
   } else {
     gameOver();
   }
@@ -112,13 +113,13 @@ bool Model::checkAppleCollision(Point head) {
 
 bool Model::checkWallCollision(Point head) {
   bool res = head.x >= FIELD_HEIGHT || head.y >= FIELD_WIDTH || head.x < 0 ||
-      head.y < 0;
+             head.y < 0;
   return res;
 }
 
 bool Model::checkSnakeCollision(Point head) {
   bool res = false;
-  for (int i = 3; i < getSnakeLen() && !res; ++i) {
+  for (int i = 3; i < snakeLen && !res; ++i) {
     res = head.x == snake[i].x && head.y == snake[i].y;
   }
   return res;
@@ -126,16 +127,14 @@ bool Model::checkSnakeCollision(Point head) {
 
 void Model::gameOver() {
   gameState_.pause = 3;
-  if(gameState_.high_score < gameState_.score) {
+  if (gameState_.high_score < gameState_.score) {
     gameState_.high_score = gameState_.score;
     std::ofstream out("highscore.hsc");
-    if(out.is_open()) {
+    if (out.is_open()) {
       out << gameState_.high_score << std::endl;
     }
     out.close();
-
   }
-
 }
 
 void Model::spawnApple() {
@@ -164,8 +163,6 @@ void Model::increaseSpeed() {
   }
 }
 
-int Model::getSnakeLen() { return snakeLen; }
-
 void Model::resetGame() {
   if (gameState_.field) {
     for (int i = 0; i < FIELD_HEIGHT; ++i) {
@@ -178,7 +175,7 @@ void Model::resetGame() {
 }
 
 void Model::boostSpeed() {
-  if(!gameState_.pause) {
+  if (!gameState_.pause) {
     if (gameState_.speed > 200) {
       oldSpeed = gameState_.speed;
       gameState_.speed = 200;
@@ -190,7 +187,7 @@ void Model::boostSpeed() {
   }
 }
 
-void Model::handleStartAction() {
+void Model::StartAction() {
   if (gameState_.pause == 1 || gameState_.pause == 4) {
     gameState_.pause = 0;
   } else if (gameState_.pause == 3) {
@@ -198,14 +195,14 @@ void Model::handleStartAction() {
     gameState_.pause = 0;
   }
 }
-void Model::handlePauseAction() {
+void Model::PauseAction() {
   if (gameState_.pause == 2) {
     gameState_.pause = 0;
   } else if (gameState_.pause == 0) {
     gameState_.pause = 2;
   }
 }
-bool Model::handleTerminateAction() {
+bool Model::TerminateAction() {
   if (gameState_.pause != 4 && gameState_.pause != 3) {
     printf("quit %d", goQuit);
     gameState_.pause = 4;
@@ -214,7 +211,7 @@ bool Model::handleTerminateAction() {
   }
   return goQuit;
 }
-void Model::handleDirectionInput(UserAction_t action) {
+void Model::DirectionInput(UserAction_t action) {
   if (action == Up && direction != Down || action == Down && direction != Up ||
       action == Left && direction != Right ||
       action == Right && direction != Left) {

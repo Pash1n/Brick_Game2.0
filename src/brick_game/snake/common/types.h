@@ -5,6 +5,8 @@
 #define FIELD_HEIGHT 20
 #define MAX_LEN_SNAKE 200
 
+#define WINDOW_HEIGHT 600
+#define WINDOW_WIDTH 500
 
 namespace s21 {
 
