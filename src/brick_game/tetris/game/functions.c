@@ -1,10 +1,6 @@
 #include "functions.h"
 
-#include "../../../gui/cli/cli.h"
-#include "game_logic.h"
-#include "tetris.h"
-
-void init_game(GameInfo_t *game, helps *attrs) {
+void init_game(GameInfo_t *game, GameAttrs *attrs) {
   int code = 0;
   game->field = calloc(FIELD_HEIGHT + 1, sizeof(int *));
   if (!game->field) {
@@ -154,7 +150,7 @@ int can_rotate(GameInfo_t *game, int old_figure[4][4], int new_figure[4][4],
 }
 
 int game_over_and_pause(GameInfo_t *game, int button, int figure[4][4],
-                        int *exit, helps *attrs) {
+                        int *exit, GameAttrs *attrs) {
   int res = 0;
   if (game->pause) {
     res = 1;

@@ -34,7 +34,6 @@ typedef struct {
   int exit;
   int hard_drop;
   int current_color;
-
-} helps;
+} GameAttrs;
 
 #endif

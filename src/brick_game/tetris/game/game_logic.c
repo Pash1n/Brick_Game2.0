@@ -1,8 +1,6 @@
 #include "game_logic.h"
 
-#include "../../../gui/cli/cli.h"
-#include "functions.h"
-#include "tetris.h"
+// GameInfo_t updateCurrentState(UserAction_t, bool hold) { return game; }
 
 int figures[7][4][4] = {
     {{0, 0, 0, 0}, {0, 0, 1, 0}, {0, 1, 1, 1}, {0, 0, 0, 0}},
@@ -14,7 +12,7 @@ int figures[7][4][4] = {
     {{0, 0, 0, 0}, {0, 7, 7, 0}, {0, 7, 7, 0}, {0, 0, 0, 0}}};
 
 void choose_figure(int figures[][4][4], int current[4][4], GameInfo_t *game,
-                   helps *attrs) {
+                   GameAttrs *attrs) {
   static int first = -1;
   if (first == -1) {
     first = rand() % 7;
@@ -35,7 +33,7 @@ void choose_figure(int figures[][4][4], int current[4][4], GameInfo_t *game,
   first = second;
 }
 
-void draw_figure(int figure[4][4], int x, int y, helps attrs) {
+void draw_figure(int figure[4][4], int x, int y, GameAttrs attrs) {
   attron(COLOR_PAIR(attrs.current_color));
   for (int i = 0; i < 4; ++i)
     for (int j = 0; j < 4; ++j)
@@ -95,7 +93,7 @@ void next_level(GameInfo_t *game) {
   }
 }
 
-int is_full_line(int **field, GameInfo_t *game, helps *attrs) {
+int is_full_line(int **field, GameInfo_t *game, GameAttrs *attrs) {
   int lines = 0;
   int score = 0;
   for (int i = FIELD_HEIGHT - 1; i > 0; --i) {
@@ -211,7 +209,7 @@ void init_ncurses() {
   curs_set(0);
 }
 
-void keyboard_controls(GameInfo_t *game, helps *attrs, int button,
+void keyboard_controls(GameInfo_t *game, GameAttrs *attrs, int button,
                        int figure[4][4], int *hor, int *ver) {
   switch (button) {
     case Terminate:
@@ -282,7 +280,7 @@ void keyboard_controls(GameInfo_t *game, helps *attrs, int button,
 }
 
 void place_figure(GameInfo_t *game, int figure[4][4], int *hor, int *ver,
-                  helps *attrs) {
+                  GameAttrs *attrs) {
   fix_figure(game, figure, *hor, *ver);
   choose_figure(figures, figure, game, attrs);
   *hor = FIELD_WIDTH / 3;
@@ -290,7 +288,7 @@ void place_figure(GameInfo_t *game, int figure[4][4], int *hor, int *ver,
 }
 
 void game_loop(GameInfo_t *game, int figure[4][4], int *ver, int *hor,
-               double *now, double *last_tick, helps *attrs) {
+               double *now, double *last_tick, GameAttrs *attrs) {
   if (*now - *last_tick >= game->speed) {
     if (can_move_down(game, figure, *hor, *ver)) {
       (*ver)++;

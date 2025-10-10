@@ -1,6 +1,5 @@
-#include "tetris.h"
-
 #include "../../../gui/cli/cli.h"
+#include "../common/types.h"
 #include "functions.h"
 #include "game_logic.h"
 
@@ -10,7 +9,7 @@ int main() {
   init_ncurses();
   init_colors();
   GameInfo_t game;
-  helps attrs;
+  GameAttrs attrs;
   init_game(&game, &attrs);
 
   int exit = 0;
