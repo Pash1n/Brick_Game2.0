@@ -204,7 +204,6 @@ void Model::PauseAction() {
 }
 bool Model::TerminateAction() {
   if (gameState_.pause != 4 && gameState_.pause != 3) {
-    printf("quit %d", goQuit);
     gameState_.pause = 4;
   } else {
     goQuit = true;
