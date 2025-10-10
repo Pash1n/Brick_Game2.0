@@ -1,6 +1,6 @@
 #include "functions.h"
 
-#include "../../gui/cli/cli.h"
+#include "../../../gui/cli/cli.h"
 #include "game_logic.h"
 #include "tetris.h"
 
