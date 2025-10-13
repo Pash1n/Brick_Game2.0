@@ -1,7 +1,7 @@
 #ifndef CONTROLLER_H
 #define CONTROLLER_H
 
-#include "../common/types.h"
+#include "../../common/types.h"
 #include "../model/model.h"
 
 namespace s21 {

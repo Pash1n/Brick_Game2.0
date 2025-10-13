@@ -1,5 +1,5 @@
 #include "../../../gui/cli/cli.h"
-#include "../common/types.h"
+#include "../../common/types.h"
 #include "game_logic.h"
 
 int main() {

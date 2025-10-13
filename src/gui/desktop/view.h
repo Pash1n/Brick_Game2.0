@@ -11,7 +11,7 @@
 #include <QTimer>
 #include <QWidget>
 
-#include "../../brick_game/snake/common/types.h"
+#include "../../brick_game/common/types.h"
 #include "../../brick_game/snake/controller/controller.h"
 
 #define CELL_SIZE 30

@@ -5,7 +5,7 @@
 #include <sys/time.h>
 
 #include "../../../gui/cli/cli.h"
-#include "../common/types.h"
+#include "../../common/types.h"
 
 extern GameInfo_t game;
 extern GameAttrs attrs;

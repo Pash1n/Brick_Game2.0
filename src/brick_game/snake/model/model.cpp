@@ -43,13 +43,14 @@ void Model::init_game() {
     gameState_.field[i] = new int[FIELD_WIDTH]();
   }
   for (int i = 0; i < MAX_LEN_SNAKE; ++i) {
-    snake[i] = Point();
+    snake[i] = make_point(0, 0);
   }
+  apple = make_point(0, 0);
   gameState_.field[apple.x][apple.y] = 2;
-  snake[0] = Point(16, 5);
-  snake[1] = Point(17, 5);
-  snake[2] = Point(18, 5);
-  snake[3] = Point(19, 5);
+  snake[0] = make_point(16, 5);
+  snake[1] = make_point(17, 5);
+  snake[2] = make_point(18, 5);
+  snake[3] = make_point(19, 5);
 
   spawnApple();
   updateField();
@@ -216,4 +217,11 @@ void Model::DirectionInput(UserAction_t action) {
       action == Right && direction != Left) {
     nextDirection = action;
   }
+}
+
+Point Model::make_point(int x, int y) {
+    Point p;
+    p.x = x;
+    p.y = y;
+    return p;
 }

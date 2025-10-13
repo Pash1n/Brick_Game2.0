@@ -1,7 +1,7 @@
 #ifndef MODEL_H
 #define MODEL_H
 
-#include "../common/types.h"
+#include "../../common/types.h"
 
 namespace s21 {
 
@@ -22,6 +22,7 @@ class Model {
   Model();
   ~Model();
   GameInfo_t& updateCurrentState();
+  Point make_point(int x, int y);
   void updateField();
   void moveSnake();
   bool checkAppleCollision(Point head);
