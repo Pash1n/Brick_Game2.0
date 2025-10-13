@@ -214,9 +214,14 @@ void init_ncurses() {
   curs_set(0);
 }
 
-void keyboard_controls(GameInfo_t *game, GameAttrs *attrs, int button,
+void keyboard_controls(GameInfo_t *game, GameAttrs *attrs, UserAction_t button,
                        int figure[4][4], int *hor, int *ver) {
   switch (button) {
+    case Start:
+      init_game();
+      choose_figure(figures, figure, game, attrs);
+      attrs->stop = 0;
+      break;
     case Terminate:
       attrs->exit = 1;
       break;
@@ -280,6 +285,8 @@ void keyboard_controls(GameInfo_t *game, GameAttrs *attrs, int button,
       break;
     case Up:
       attrs->hard_drop = !(attrs->hard_drop);
+      break;
+    case None:
       break;
   }
 }
@@ -464,7 +471,7 @@ int can_rotate(GameInfo_t *game, int old_figure[4][4], int new_figure[4][4],
   return res;
 }
 
-int game_over_and_pause(GameInfo_t *game, int button, int figure[4][4],
+int game_over_and_pause(GameInfo_t *game, UserAction_t button, int figure[4][4],
                         int *exit, GameAttrs *attrs) {
   int res = 0;
   if (game->pause) {
@@ -525,35 +532,9 @@ int game_over_and_pause(GameInfo_t *game, int button, int figure[4][4],
 }
 
 void userInput(UserAction_t action, bool hold) {
-  if (!hold) {
+  if (hold) {
   }
-  switch ((int)action) {
-    case Down:
-      if (!game.pause && !attrs.stop && !attrs.exit &&
-          can_move_down(&game, figure, hor, ver)) {
-        if (attrs.hard_drop) {
-          while (can_move_down(&game, figure, hor, ver)) {
-            ver++;
-          }
-          // После hard drop сразу фиксируем
-          fix_figure(&game, figure, hor, ver);
-          choose_figure(figures, figure, &game, &attrs);
-          hor = FIELD_WIDTH / 3;
-          ver = 0;
-        } else {
-          ver++;
-          // После обычного движения вниз проверяем
-          if (!can_move_down(&game, figure, hor, ver)) {
-            fix_figure(&game, figure, hor, ver);
-            choose_figure(figures, figure, &game, &attrs);
-            hor = FIELD_WIDTH / 3;
-            ver = 0;
-          }
-        }
-      }
-      break;
-      // остальные case без изменений
-  }
+  keyboard_controls(&game, &attrs, action, figure, &hor, &ver);
 }
 
 GameInfo_t updateCurrentState(void) {
@@ -561,28 +542,25 @@ GameInfo_t updateCurrentState(void) {
   double now = get_time();
 
   if (!game.pause && !attrs.stop && !attrs.exit) {
-    // Автоматическое движение по таймеру
+    // 1. Автоматическое движение (из game_loop)
     if (now - last_tick >= game.speed) {
       if (can_move_down(&game, figure, hor, ver)) {
         ver++;
       } else {
-        // Фиксируем если не можем двигаться вниз
         fix_figure(&game, figure, hor, ver);
         choose_figure(figures, figure, &game, &attrs);
         hor = FIELD_WIDTH / 3;
         ver = 0;
-
-        // Проверяем линии после фиксации
-        game.score += is_full_line(game.field, &game, &attrs);
-        attrs.stop = game_over(game.field);
       }
       last_tick = now;
     }
 
-    // Обновляем уровень
+    // 2. Проверка условий (из твоего if)
+    attrs.stop = game_over(game.field);
+    game.score += is_full_line(game.field, &game, &attrs);
     next_level(&game);
 
-    // Обновляем рекорд
+    // 3. Обновление рекорда
     if (game.score > game.high_score) {
       game.high_score = game.score;
     }

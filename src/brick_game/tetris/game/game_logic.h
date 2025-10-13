@@ -22,7 +22,7 @@ void fix_figure(GameInfo_t *game, int figure[4][4], int x, int y);
 void init_ncurses();
 void init_colors();
 UserAction_t get_user_action(int key);
-void keyboard_controls(GameInfo_t *game, GameAttrs *attrs, int button,
+void keyboard_controls(GameInfo_t *game, GameAttrs *attrs, UserAction_t button,
                        int figure[4][4], int *hor, int *ver);
 void game_loop(GameInfo_t *game, int figure[4][4], int *ver, int *hor,
                double *now, double *last_tick, GameAttrs *attrs);
@@ -44,6 +44,6 @@ int can_move_left(GameInfo_t *game, int figure[4][4], int x, int y);
 int can_move_right(GameInfo_t *game, int figure[4][4], int x, int y);
 int can_rotate(GameInfo_t *game, int old_figure[4][4], int new_figure[4][4],
                int x, int y);
-int game_over_and_pause(GameInfo_t *game, int button, int figure[4][4],
+int game_over_and_pause(GameInfo_t *game, UserAction_t button, int figure[4][4],
                         int *exit, GameAttrs *attrs);
 #endif
