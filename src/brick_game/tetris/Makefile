@@ -3,13 +3,13 @@ CFLAGS = -Wall -Wextra -Werror -Iinclude -Igui/cli -O0
 TFLAGS = -lncursesw -lcheck -pthread -lm -lgcov -lsubunit
 GFLAGS = --coverage
 
-SRC = game/tetris.c game/functions.c game/game_logic.c ../../gui/cli/cli.c
+SRC = game/tetris.c  game/game_logic.c ../../gui/cli/cli.c
 OBJ = $(SRC:.c=.o)
 NAME = tetris
 
 PREFIX ?= $(HOME)/.local/bin
 
-TEST_SRC_FILES = game/functions.c game/game_logic.c ../../gui/cli/cli.c tests/tests.c
+TEST_SRC_FILES =  game/game_logic.c ../../gui/cli/cli.c tests/tests.c
 TEST_OBJ_FILES = $(TEST_SRC_FILES:.c=.o)
 TEST_NAME = test_game
 

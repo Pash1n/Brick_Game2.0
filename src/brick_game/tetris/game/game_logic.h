@@ -6,9 +6,15 @@
 
 #include "../../../gui/cli/cli.h"
 #include "../common/types.h"
-#include "functions.h"
 
+extern GameInfo_t game;
+extern GameAttrs attrs;
 extern int figures[7][4][4];
+extern int figure[4][4];
+extern int hor;
+extern int ver;
+extern double last_tick;
+
 void draw_figure(int figure[4][4], int x, int y, GameAttrs attrs);
 void rotate_figure(int figure[4][4], int new_figure[4][4]);
 void copy_figure(int figure_1[4][4], int figure_2[4][4]);
@@ -30,4 +36,14 @@ int game_over(int **field);
 int is_full_line(int **field, GameInfo_t *game, GameAttrs *attrs);
 GameInfo_t updateCurrentState();
 void userInput(UserAction_t action, bool hold);
+
+void init_game();
+int random_color(int figure[4][4]);
+int can_move_down(GameInfo_t *game, int figure[4][4], int x, int y);
+int can_move_left(GameInfo_t *game, int figure[4][4], int x, int y);
+int can_move_right(GameInfo_t *game, int figure[4][4], int x, int y);
+int can_rotate(GameInfo_t *game, int old_figure[4][4], int new_figure[4][4],
+               int x, int y);
+int game_over_and_pause(GameInfo_t *game, int button, int figure[4][4],
+                        int *exit, GameAttrs *attrs);
 #endif

@@ -1,6 +1,5 @@
 #include "../../../gui/cli/cli.h"
 #include "../common/types.h"
-#include "functions.h"
 #include "game_logic.h"
 
 int main() {
@@ -8,14 +7,10 @@ int main() {
   setlocale(LC_ALL, "");
   init_ncurses();
   init_colors();
-  GameInfo_t game;
-  GameAttrs attrs;
-  init_game(&game, &attrs);
+  init_game();
 
   int exit = 0;
   int figure[4][4] = {{0}};
-  int ver = 0;
-  int hor = FIELD_WIDTH / 3;
   double last_tick = get_time();
   int button = 0;
   while (!exit) {
