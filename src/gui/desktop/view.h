@@ -1,37 +1,21 @@
 #ifndef VIEW_H
 #define VIEW_H
 
-#include <QApplication>
-#include <QKeyEvent>
-#include <QLinearGradient>
-#include <QPaintEvent>
-#include <QPainter>
-#include <QPen>
-#include <QRadialGradient>
 #include <QTimer>
 #include <QWidget>
 
-#include "../../brick_game/common/types.h"
-#include "../../brick_game/snake/controller/controller.h"
-
-#define CELL_SIZE 30
-#define MARGIN 4
-#define CIRCLE_SIZE CELL_SIZE - 2 * MARGIN
-
-namespace s21 {
+#include "game_adapter.h"
 
 class View : public QWidget {
+  Q_OBJECT
  public:
-  View(Controller* controller, QWidget* parent = nullptr);
-  void paintEvent(QPaintEvent* event);
-  void keyPressEvent(QKeyEvent* event);
+  View(Adapter* adapter, QWidget* parent = nullptr);
+  void paintEvent(QPaintEvent* event) override;
+  void keyPressEvent(QKeyEvent* event) override;
 
  private:
-  void drawGame(UserAction_t state);
-  void drawField();
-  Controller* controller_;
+  Adapter* adapter_;
   QTimer* gameTimer_;
 };
-}  // namespace s21
 
 #endif

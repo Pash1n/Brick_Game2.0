@@ -1,26 +1,54 @@
 #include "view.h"
 
-#include "../../brick_game/snake/controller/controller.h"
+#include <QKeyEvent>
+#include <QLinearGradient>
+#include <QPainter>
+#include <QRadialGradient>
 
-using namespace s21;
-
-View::View(Controller* controller, QWidget* parent)
-    : QWidget(parent), controller_(controller) {
-  GameInfo_t gameState = controller_->getGameState();
+View::View(Adapter* adapter, QWidget* parent)
+    : QWidget(parent), adapter_(adapter) {
   setFixedSize(WINDOW_WIDTH, WINDOW_HEIGHT);
-  setFocusPolicy(Qt::StrongFocus);  // ВАЖНО: разрешаем фокус для клавиш
+  setFocusPolicy(Qt::StrongFocus);
   gameTimer_ = new QTimer(this);
   connect(gameTimer_, &QTimer::timeout, this, [this]() {
-    controller_->updateGame();  // ОБНОВЛЯЕМ ИГРУ
-    update();                   // ПЕРЕРИСОВЫВАЕМ ЭКРАН
+    adapter_->updateGame();
+    update();
   });
-  gameTimer_->start(gameState.speed);  // Таймер срабатывает каждые мс
+
+  gameTimer_->start(100);
 }
 
 void View::paintEvent(QPaintEvent* event) {
-  GameInfo_t gameState = controller_->getGameState();
+  if (!adapter_) {
+    QPainter painter(this);
+    painter.drawText(rect(), Qt::AlignCenter, "No adapter");
+    return;
+  }
+
+  GameInfo_t gameState = adapter_->getGameState();
   QPainter painter(this);
   painter.setRenderHint(QPainter::Antialiasing);
+  painter.setPen(Qt::white);
+  painter.drawText(305, 140, QString("Pause: %1").arg(gameState.pause));
+
+  // Считаем блоки на поле
+  int blockCount = 0;
+  for (int y = 0; y < 20; ++y) {
+    for (int x = 0; x < 10; ++x) {
+      if (gameState.field[y][x] != 0) blockCount++;
+    }
+  }
+  painter.drawText(305, 160, QString("Field blocks: %1").arg(blockCount));
+
+  // Считаем блоки в следующей фигуре
+  int nextCount = 0;
+  for (int i = 0; i < 4; i++) {
+    for (int j = 0; j < 4; j++) {
+      if (gameState.next[i][j] != 0) nextCount++;
+    }
+  }
+  painter.drawText(305, 180, QString("Next blocks: %1").arg(nextCount));
+  // Обновляем скорость таймера если изменилась
   if (gameTimer_->interval() != gameState.speed) {
     gameTimer_->setInterval(gameState.speed);
   }
@@ -30,9 +58,13 @@ void View::paintEvent(QPaintEvent* event) {
   bgGradient.setColorAt(0, QColor(30, 30, 60));
   bgGradient.setColorAt(1, QColor(10, 10, 30));
   painter.fillRect(rect(), bgGradient);
+
+  // Рамки
   painter.setPen(QPen(Qt::white, 3));
   painter.drawRect(0, 0, 300, 600);
   painter.drawRect(300, 0, 200, 600);
+
+  // Информация
   painter.drawText(305, 20, QString("Score: %1").arg(gameState.score));
   painter.drawText(305, 40, QString("Level: %1").arg(gameState.level));
   painter.drawText(305, 60, QString("Speed: %1").arg(gameState.speed));
@@ -44,6 +76,36 @@ void View::paintEvent(QPaintEvent* event) {
   int circleSize = cellSize - 2 * margin;
 
   if (gameState.pause == 0) {
+    // ИГРА АКТИВНА - рисуем тетрис
+    painter.drawText(305, 100, "Next:");
+    for (int i = 0; i < 4; i++) {
+      for (int j = 0; j < 4; j++) {
+        if (gameState.next[i][j]) {
+          QRect nextRect(305 + j * 20, 120 + i * 20, 18, 18);
+
+          // Используем те же цвета что и для основных фигур
+          if (gameState.next[i][j] == 1) {
+            painter.setBrush(QColor(120, 255, 255));
+          } else if (gameState.next[i][j] == 2) {
+            painter.setBrush(QColor(120, 120, 255));
+          } else if (gameState.next[i][j] == 3) {
+            painter.setBrush(QColor(255, 200, 120));
+          } else if (gameState.next[i][j] == 4) {
+            painter.setBrush(QColor(255, 255, 120));
+          } else if (gameState.next[i][j] == 5) {
+            painter.setBrush(QColor(120, 255, 120));
+          } else if (gameState.next[i][j] == 6) {
+            painter.setBrush(QColor(255, 120, 255));
+          } else if (gameState.next[i][j] == 7) {
+            painter.setBrush(QColor(255, 120, 120));
+          }
+
+          painter.setPen(QPen(Qt::black, 1));
+          painter.drawEllipse(nextRect);
+        }
+      }
+    }
+
     for (int y = 0; y < 20; ++y) {
       for (int x = 0; x < 10; ++x) {
         QRect circleRect(x * cellSize + margin, y * cellSize + margin,
@@ -51,46 +113,71 @@ void View::paintEvent(QPaintEvent* event) {
 
         if (gameState.field[y][x] == 1) {
           QRadialGradient gradient(circleRect.center(), circleSize / 2);
-          gradient.setColorAt(0,
-                              QColor(120, 255, 120));  // Светло-зеленый центр
-          gradient.setColorAt(0.7, QColor(60, 200, 60));  // Средний зеленый
-          gradient.setColorAt(1, QColor(40, 160, 40));    // Темно-зеленый край
-
+          gradient.setColorAt(0, QColor(120, 255, 255));
+          gradient.setColorAt(0.7, QColor(60, 200, 200));
+          gradient.setColorAt(1, QColor(40, 160, 160));
           painter.setBrush(gradient);
-          painter.setPen(QPen(QColor(30, 120, 30), 2));  // Темная обводка
+          painter.setPen(QPen(QColor(30, 120, 120), 2));
           painter.drawEllipse(circleRect);
         } else if (gameState.field[y][x] == 2) {
-          // Градиент для еды
           QRadialGradient gradient(circleRect.center(), circleSize / 2);
-          gradient.setColorAt(0,
-                              QColor(255, 150, 150));  // Светло-красный центр
-          gradient.setColorAt(0.7, QColor(255, 80, 80));  // Средний красный
-          gradient.setColorAt(1, QColor(200, 50, 50));    // Темно-красный край
-
+          gradient.setColorAt(0, QColor(120, 120, 255));
+          gradient.setColorAt(0.7, QColor(60, 60, 200));
+          gradient.setColorAt(1, QColor(40, 40, 160));
           painter.setBrush(gradient);
-          painter.setPen(QPen(QColor(180, 40, 40), 2));  // Темная обводка
+          painter.setPen(QPen(QColor(30, 30, 120), 2));
           painter.drawEllipse(circleRect);
         } else if (gameState.field[y][x] == 3) {
           QRadialGradient gradient(circleRect.center(), circleSize / 2);
-          gradient.setColorAt(0, QColor(30, 90, 30));    // Светло-зеленый центр
-          gradient.setColorAt(0.7, QColor(20, 70, 20));  // Средний зеленый
-          gradient.setColorAt(1, QColor(10, 50, 10));    // Темно-зеленый край
-
+          gradient.setColorAt(0, QColor(255, 200, 120));
+          gradient.setColorAt(0.7, QColor(255, 150, 60));
+          gradient.setColorAt(1, QColor(200, 120, 40));
           painter.setBrush(gradient);
-          painter.setPen(QPen(QColor(rand() % 255, rand() % 255, rand() % 255),
-                              3));  // Темная обводка
+          painter.setPen(QPen(QColor(180, 100, 30), 2));
+          painter.drawEllipse(circleRect);
+        } else if (gameState.field[y][x] == 4) {
+          QRadialGradient gradient(circleRect.center(), circleSize / 2);
+          gradient.setColorAt(0, QColor(255, 255, 120));
+          gradient.setColorAt(0.7, QColor(255, 255, 60));
+          gradient.setColorAt(1, QColor(200, 200, 40));
+          painter.setBrush(gradient);
+          painter.setPen(QPen(QColor(180, 180, 30), 2));
+          painter.drawEllipse(circleRect);
+        } else if (gameState.field[y][x] == 5) {
+          QRadialGradient gradient(circleRect.center(), circleSize / 2);
+          gradient.setColorAt(0, QColor(120, 255, 120));
+          gradient.setColorAt(0.7, QColor(60, 200, 60));
+          gradient.setColorAt(1, QColor(40, 160, 40));
+          painter.setBrush(gradient);
+          painter.setPen(QPen(QColor(30, 120, 30), 2));
+          painter.drawEllipse(circleRect);
+        } else if (gameState.field[y][x] == 6) {
+          QRadialGradient gradient(circleRect.center(), circleSize / 2);
+          gradient.setColorAt(0, QColor(255, 120, 255));
+          gradient.setColorAt(0.7, QColor(200, 60, 200));
+          gradient.setColorAt(1, QColor(160, 40, 160));
+          painter.setBrush(gradient);
+          painter.setPen(QPen(QColor(120, 30, 120), 2));
+          painter.drawEllipse(circleRect);
+        } else if (gameState.field[y][x] == 7) {
+          QRadialGradient gradient(circleRect.center(), circleSize / 2);
+          gradient.setColorAt(0, QColor(255, 120, 120));
+          gradient.setColorAt(0.7, QColor(255, 60, 60));
+          gradient.setColorAt(1, QColor(200, 40, 40));
+          painter.setBrush(gradient);
+          painter.setPen(QPen(QColor(180, 30, 30), 2));
           painter.drawEllipse(circleRect);
         }
       }
     }
   } else if (gameState.pause == 1) {
-    painter.drawText(110, 200, "WELCOME");
+    painter.drawText(110, 200, "WELCOME TO TETRIS");
     painter.drawText(50, 220, "Press ENTER to START GAME");
   } else if (gameState.pause == 2) {
     painter.drawText(130, 200, "PAUSE");
     painter.drawText(40, 220, "Press 'P' button to CONTINUE");
   } else if (gameState.pause == 3) {
-    painter.drawText(120, 200, "YOU LOSE");
+    painter.drawText(120, 200, "GAME OVER");
     painter.drawText(60, 220, "Press ENTER to START AGAIN");
     painter.drawText(80, 240, "Press 'Q' button to EXIT");
     painter.drawText(120, 300, "Your Score:");
@@ -101,44 +188,49 @@ void View::paintEvent(QPaintEvent* event) {
     painter.drawText(140, 200, "EXIT ?");
     painter.drawText(100, 220, "ARE YOU SURE ?");
     painter.drawText(60, 240, "'Q' - Exit, 'ENTER' - continue");
-  } else if (gameState.pause == 5) {
-    painter.drawText(110, 240, "ARE YOU CRAZY!?");
-    painter.drawText(120, 260, "YOU WIN!!!");
   }
 }
 
 void View::keyPressEvent(QKeyEvent* event) {
-  GameInfo_t& state = controller_->getGameState();
+  if (!adapter_) return;
+
+  UserAction_t action = None;
+  GameInfo_t gameState =
+      adapter_->getGameState();  // Получаем состояние ДО обработки
+
   switch (event->key()) {
     case Qt::Key_Left:
-      controller_->userInput(Left, false);
+      action = Left;
       break;
     case Qt::Key_Right:
-      controller_->userInput(Right, false);
+      action = Right;
       break;
     case Qt::Key_Up:
-      controller_->userInput(Up, false);
+      action = Up;
       break;
     case Qt::Key_Down:
-      controller_->userInput(Down, false);
+      action = Down;
       break;
     case Qt::Key_P:
-      controller_->userInput(Pause, false);
+      action = Pause;
       break;
     case Qt::Key_Return:
     case Qt::Key_Enter:
-      controller_->userInput(Start, false);
-      break;
-    case Qt::Key_Q:
-      controller_->userInput(Terminate, false);
-      if (controller_->getQuit()) {
-        QApplication::quit();
+      // ENTER работает только если игра остановлена или в меню
+      if (gameState.pause == 1 || gameState.pause == 3 || attrs.stop) {
+        action = Start;
       }
       break;
+    case Qt::Key_Q:
+      action = Terminate;
+      break;
     case Qt::Key_Space:
-      controller_->userInput(Action, false);
+      action = Action;
       break;
   }
 
-  update();
+  if (action != None) {
+    adapter_->userInput(action, false);
+    update();
+  }
 }
