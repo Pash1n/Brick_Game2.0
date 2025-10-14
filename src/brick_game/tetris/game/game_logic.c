@@ -31,28 +31,28 @@ void init_colors() {
 
 UserAction_t get_user_action(int key) {
   switch (key) {
-    case KEY_LEFT:
-      return Left;
-    case KEY_RIGHT:
-      return Right;
-    case KEY_UP:
-      return Up;
-    case KEY_DOWN:
-      return Down;
-    case ' ':
-      return Action;
-    case 'p':
-    case 'P':
-      return Pause;
-    case 'q':
-    case 'Q':
-      return Terminate;
-    case '\n':
-    case '\r':
-      return Start;
-    case 's':
-    default:
-      return None;
+  case KEY_LEFT:
+    return Left;
+  case KEY_RIGHT:
+    return Right;
+  case KEY_UP:
+    return Up;
+  case KEY_DOWN:
+    return Down;
+  case ' ':
+    return Action;
+  case 'p':
+  case 'P':
+    return Pause;
+  case 'q':
+  case 'Q':
+    return Terminate;
+  case '\n':
+  case '\r':
+    return Start;
+  case 's':
+  default:
+    return None;
   }
 }
 
@@ -66,17 +66,17 @@ void init_ncurses() {
 }
 
 int game_over_and_pause(GameInfo_t *game, UserAction_t button, int figure[4][4],
-                        int *exit, GameAttrs *attrs) {
+                        int *exit) {
   int res = 0;
-  if (game->pause) {
+  if (game->pause == 1) {
     res = 1;
     attron(COLOR_PAIR(11));
-    mvprintw(2, 20, "PAUSED");
-    mvprintw(4, 13, "Press -p to continue");
-    mvprintw(7, 2, "'q'-QUIT");
+    mvprintw(2, 8, "PAUSED");
+    mvprintw(4, 1, "Press -p to continue");
+    mvprintw(7, 7, "'q'-QUIT");
     attroff(COLOR_PAIR(11));
   }
-  if (attrs->stop) {
+  if (game->pause == 2) {
     res = 1;
     attron(COLOR_PAIR(11));
     mvprintw(6, 2, "PRESS ENTER BUTTON");
@@ -98,11 +98,11 @@ int game_over_and_pause(GameInfo_t *game, UserAction_t button, int figure[4][4],
     if (button == Start) {
       init_game();
       choose_figure(figure);
-      attrs->stop = 0;
+      game->pause = 2;
     }
   }
 
-  if (attrs->exit) {
+  if (game->pause == 3) {
     res = 1;
     draw_field(game->field);
     attron(COLOR_PAIR(11));
@@ -115,7 +115,7 @@ int game_over_and_pause(GameInfo_t *game, UserAction_t button, int figure[4][4],
       *exit = 1;
     }
     if (button == Left) {
-      attrs->exit = 0;
+      game->pause = 0;
     }
   }
 

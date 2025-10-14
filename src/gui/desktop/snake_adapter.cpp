@@ -1,23 +1,40 @@
-#include "tetris_adapter.h"
+#include "snake_adapter.h"
+#include "../../brick_game/snake/controller/controller.h"
 
-static int tickCounter = 0;
+static int snake_display_field[20][10];
 
-TetrisAdapter::TetrisAdapter() { init_game(); }
-
-void TetrisAdapter::userInput(UserAction_t action, bool hold) {
-  ::userInput(action, hold);
+SnakeAdapter::SnakeAdapter() {
+    controller_ = new s21::Controller();
 }
 
-GameInfo_t TetrisAdapter::getGameState() { return ::updateCurrentState(); }
+SnakeAdapter::~SnakeAdapter() {
+    delete controller_;
+}
 
-void TetrisAdapter::updateGame() {
-  tickCounter++;
+void SnakeAdapter::userInput(UserAction_t action, bool hold) {
+    controller_->userInput(action, hold);
+}
 
-  // Падаем каждые 5 тиков (регулируй скорость здесь)
-  // Меньше число = быстрее падение
-  if (tickCounter >= 5) {
-    // Принудительно двигаем фигуру вниз
-    ::userInput(Down, false);
-    tickCounter = 0;
-  }
+GameInfo_t SnakeAdapter::getGameState() {
+    GameInfo_t state = controller_->getGameState();
+    
+    static int* field_ptrs[20];
+    for (int i = 0; i < 20; i++) {
+        field_ptrs[i] = snake_display_field[i];
+    }
+    
+    if (state.field) {
+        for (int y = 0; y < 20; y++) {
+            for (int x = 0; x < 10; x++) {
+                snake_display_field[y][x] = state.field[y][x];
+            }
+        }
+    }
+    
+    state.field = field_ptrs;
+    return state;
+}
+
+void SnakeAdapter::updateGame() {
+    controller_->updateGame();
 }

@@ -1,9 +1,11 @@
 #include "view.h"
 
 #include <QKeyEvent>
+#include <QApplication>
 #include <QLinearGradient>
 #include <QPainter>
 #include <QRadialGradient>
+#include "../../brick_game/tetris/game/tetris_core.h"
 
 View::View(Adapter* adapter, QWidget* parent)
     : QWidget(parent), adapter_(adapter) {
@@ -31,7 +33,7 @@ void View::paintEvent(QPaintEvent* event) {
   painter.setPen(Qt::white);
   painter.drawText(305, 140, QString("Pause: %1").arg(gameState.pause));
 
-  // Считаем блоки на поле
+
   int blockCount = 0;
   for (int y = 0; y < 20; ++y) {
     for (int x = 0; x < 10; ++x) {
@@ -40,7 +42,7 @@ void View::paintEvent(QPaintEvent* event) {
   }
   painter.drawText(305, 160, QString("Field blocks: %1").arg(blockCount));
 
-  // Считаем блоки в следующей фигуре
+
   int nextCount = 0;
   for (int i = 0; i < 4; i++) {
     for (int j = 0; j < 4; j++) {
@@ -48,23 +50,22 @@ void View::paintEvent(QPaintEvent* event) {
     }
   }
   painter.drawText(305, 180, QString("Next blocks: %1").arg(nextCount));
-  // Обновляем скорость таймера если изменилась
+
   if (gameTimer_->interval() != gameState.speed) {
     gameTimer_->setInterval(gameState.speed);
   }
 
-  // Градиентный фон
+
   QLinearGradient bgGradient(0, 0, 0, height());
   bgGradient.setColorAt(0, QColor(30, 30, 60));
   bgGradient.setColorAt(1, QColor(10, 10, 30));
   painter.fillRect(rect(), bgGradient);
 
-  // Рамки
+ 
   painter.setPen(QPen(Qt::white, 3));
   painter.drawRect(0, 0, 300, 600);
   painter.drawRect(300, 0, 200, 600);
 
-  // Информация
   painter.drawText(305, 20, QString("Score: %1").arg(gameState.score));
   painter.drawText(305, 40, QString("Level: %1").arg(gameState.level));
   painter.drawText(305, 60, QString("Speed: %1").arg(gameState.speed));
@@ -76,14 +77,14 @@ void View::paintEvent(QPaintEvent* event) {
   int circleSize = cellSize - 2 * margin;
 
   if (gameState.pause == 0) {
-    // ИГРА АКТИВНА - рисуем тетрис
+
     painter.drawText(305, 100, "Next:");
     for (int i = 0; i < 4; i++) {
       for (int j = 0; j < 4; j++) {
         if (gameState.next[i][j]) {
           QRect nextRect(305 + j * 20, 120 + i * 20, 18, 18);
 
-          // Используем те же цвета что и для основных фигур
+
           if (gameState.next[i][j] == 1) {
             painter.setBrush(QColor(120, 255, 255));
           } else if (gameState.next[i][j] == 2) {
@@ -171,23 +172,17 @@ void View::paintEvent(QPaintEvent* event) {
       }
     }
   } else if (gameState.pause == 1) {
-    painter.drawText(110, 200, "WELCOME TO TETRIS");
-    painter.drawText(50, 220, "Press ENTER to START GAME");
+    painter.drawText(130, 200, "PAUSED");
+    painter.drawText(80, 220, "Press -p to continue");
+    painter.drawText(130, 280, "'q'-QUIT");
   } else if (gameState.pause == 2) {
-    painter.drawText(130, 200, "PAUSE");
-    painter.drawText(40, 220, "Press 'P' button to CONTINUE");
+    painter.drawText(90, 200, "PRESS ENTER BUTTON");
+    painter.drawText(110, 220, "TO START GAME!");
+    painter.drawText(130, 280, "'q'-QUIT");
   } else if (gameState.pause == 3) {
-    painter.drawText(120, 200, "GAME OVER");
-    painter.drawText(60, 220, "Press ENTER to START AGAIN");
-    painter.drawText(80, 240, "Press 'Q' button to EXIT");
-    painter.drawText(120, 300, "Your Score:");
-    painter.drawText(147, 320, QString("%1").arg(gameState.score));
-    painter.drawText(120, 380, "High Score:");
-    painter.drawText(147, 400, QString("%1").arg(gameState.high_score));
-  } else if (gameState.pause == 4) {
     painter.drawText(140, 200, "EXIT ?");
     painter.drawText(100, 220, "ARE YOU SURE ?");
-    painter.drawText(60, 240, "'Q' - Exit, 'ENTER' - continue");
+    painter.drawText(60, 240, "'Left' - continue, 'Right' - Exit");
   }
 }
 
@@ -196,8 +191,7 @@ void View::keyPressEvent(QKeyEvent* event) {
 
   UserAction_t action = None;
   GameInfo_t gameState =
-      adapter_->getGameState();  // Получаем состояние ДО обработки
-
+      adapter_->getGameState(); 
   switch (event->key()) {
     case Qt::Key_Left:
       action = Left;
@@ -216,10 +210,7 @@ void View::keyPressEvent(QKeyEvent* event) {
       break;
     case Qt::Key_Return:
     case Qt::Key_Enter:
-      // ENTER работает только если игра остановлена или в меню
-      if (gameState.pause == 1 || gameState.pause == 3 || attrs.stop) {
         action = Start;
-      }
       break;
     case Qt::Key_Q:
       action = Terminate;
@@ -230,7 +221,16 @@ void View::keyPressEvent(QKeyEvent* event) {
   }
 
   if (action != None) {
-    adapter_->userInput(action, false);
-    update();
+    if (gameState.pause == 3) {
+        if (action == Right) {
+            QApplication::quit();
+            return;
+        } else if (action == Left) {
+            adapter_->userInput(Left, false);
+      } else {
+          adapter_->userInput(action, false);
+      }
+    }
   }
+  update();
 }

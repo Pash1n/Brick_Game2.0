@@ -17,7 +17,7 @@ int main() {
     userInput(button, false);
     updateCurrentState();
     draw_field(game.field);
-    if (!game_over_and_pause(&game, button, figure, &exit, &attrs)) {
+    if (!game_over_and_pause(&game, button, figure, &exit)) {
       draw_menu(game.next, game.score, game.level, game.speed, &attrs.hard_drop,
                 game.high_score);
       draw_figure(figure, hor, ver);

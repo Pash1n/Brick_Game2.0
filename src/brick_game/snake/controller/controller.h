@@ -6,8 +6,8 @@
 
 namespace s21 {
 
-class Model;  // Предварительное объявление (говорим компилятору что класс Model
-              // существует)
+class Model; 
+             
 
 class Controller {
  private:
@@ -15,12 +15,12 @@ class Controller {
   bool quit = false;
 
  public:
-  Controller();  // Конструктор
+  Controller();
   void updateGame();
   bool getQuit();
-  GameInfo_t& getGameState();  // Получить текущее состояние игры для отрисовки
+  GameInfo_t& getGameState();  
   void userInput(UserAction_t action,
-                 bool hold);  // Обработать действие пользователя (клавиши)
+                 bool hold); 
 };
 }  // namespace s21
 

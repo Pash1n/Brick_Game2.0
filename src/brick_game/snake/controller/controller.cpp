@@ -10,7 +10,7 @@ Controller::Controller() {
 }
 
 GameInfo_t& Controller::getGameState() {
-  return model_->updateCurrentState();  // Берем состояние игры у Model
+  return model_->updateCurrentState();
 }
 
 void Controller::userInput(UserAction_t action, bool hold) {

@@ -37,7 +37,8 @@ void choose_figure(int current[4][4]) {
 
 void rotate_figure(int figure[4][4], int new_figure[4][4]) {
   for (int i = 0; i < 4; ++i)
-    for (int j = 0; j < 4; ++j) new_figure[i][j] = 0;
+    for (int j = 0; j < 4; ++j)
+      new_figure[i][j] = 0;
 
   for (int i = 0; i < 4; ++i) {
     for (int j = 0; j < 4; ++j) {
@@ -111,21 +112,21 @@ int is_full_line() {
     }
   }
   switch (lines) {
-    case 1:
-      score = 100;
-      break;
-    case 2:
-      score = 300;
-      break;
-    case 3:
-      score = 700;
-      break;
-    case 4:
-      score = 1500;
-      break;
-    default:
-      score = 0;
-      break;
+  case 1:
+    score = 100;
+    break;
+  case 2:
+    score = 300;
+    break;
+  case 3:
+    score = 700;
+    break;
+  case 4:
+    score = 1500;
+    break;
+  default:
+    score = 0;
+    break;
   }
   return score;
 }
@@ -144,77 +145,78 @@ void userInput(UserAction_t action, bool hold) {
   if (hold) {
   }
   switch (action) {
-    case Start:
+  case Start:
+    if (game.pause == 2) {
       init_game();
       choose_figure(figure);
-      attrs.stop = 0;
-      break;
-    case Terminate:
-      attrs.exit = 1;
-      break;
-    case Pause:
-      if (!attrs.stop && !attrs.exit) {
-        game.pause = !game.pause;
-      }
-      break;
-    case Down:
-      if (!game.pause && !attrs.stop && !attrs.exit &&
-          can_move_down(figure, hor, ver)) {
-        if (attrs.hard_drop) {
-          while (can_move_down(figure, hor, ver)) {
-            ver++;
-          }
-        } else {
+      game.pause = 0;
+    }
+    break;
+  case Terminate:
+    game.pause = 3;
+    break;
+  case Pause:
+    if (game.pause != 2 && game.pause != 3) {
+      game.pause = game.pause == 1 ? 0 : 1;
+    }
+    break;
+  case Down:
+    if (!game.pause && can_move_down(figure, hor, ver)) {
+      if (attrs.hard_drop) {
+        while (can_move_down(figure, hor, ver)) {
           ver++;
         }
+      } else {
+        ver++;
       }
-      if (!can_move_down(figure, hor, ver) && !attrs.stop) {
-        ver--;
-        place_figure(figure, &hor, &ver);
-      }
-      break;
-    case Action:
-      if (!game.pause && !attrs.stop) {
-        int temp[4][4] = {{0}};
-        int new[4][4] = {{0}};
-        copy_figure(figure, temp);
-        int res = can_rotate(temp, new, hor, ver);
-        if (res == 2) {
-          if (can_move_right(figure, hor, ver)) {
-            hor++;
-          }
-          break;
-        }
-        if (res == 3) {
-          if (can_move_left(figure, hor, ver)) {
-            hor--;
-          }
-          break;
-        }
-        if (res) {
-          rotate_figure(figure, new);
-        }
-      }
-      break;
-    case Left:
-      if (!game.pause && !attrs.stop) {
-        if (can_move_left(figure, hor, ver)) {
-          hor--;
-        }
-      }
-      break;
-    case Right:
-      if (!game.pause && !attrs.stop) {
+    }
+    if (!can_move_down(figure, hor, ver) && !game.pause) {
+      ver--;
+      place_figure(figure, &hor, &ver);
+    }
+    break;
+  case Action:
+    if (!game.pause) {
+      int temp[4][4] = {{0}};
+      int new[4][4] = {{0}};
+      copy_figure(figure, temp);
+      int res = can_rotate(temp, new, hor, ver);
+      if (res == 2) {
         if (can_move_right(figure, hor, ver)) {
           hor++;
         }
+        break;
       }
-      break;
-    case Up:
-      attrs.hard_drop = !(attrs.hard_drop);
-      break;
-    case None:
-      break;
+      if (res == 3) {
+        if (can_move_left(figure, hor, ver)) {
+          hor--;
+        }
+        break;
+      }
+      if (res) {
+        rotate_figure(figure, new);
+      }
+    }
+    break;
+  case Left:
+    if (!game.pause) {
+      if (can_move_left(figure, hor, ver)) {
+        hor--;
+      }
+    }
+    break;
+  case Right:
+    if (!game.pause) {
+      if (can_move_right(figure, hor, ver)) {
+        hor++;
+      }
+    }
+    break;
+  case Up:
+    attrs.hard_drop = !(attrs.hard_drop);
+    break;
+  case None:
+    break;
   }
 }
 
@@ -262,9 +264,7 @@ void init_game() {
     game.score = 0;
     game.level = 1;
     game.speed = 1.0;
-    game.pause = 0;
-    attrs.stop = 1;
-    attrs.exit = 0;
+    game.pause = 2;
     game.high_score = 0;
     attrs.hard_drop = 1;
   }
@@ -391,7 +391,7 @@ GameInfo_t updateCurrentState(void) {
   static double last_tick = 0;
   double now = get_time();
 
-  if (!game.pause && !attrs.stop && !attrs.exit) {
+  if (!game.pause) {
     if (now - last_tick >= game.speed) {
       if (can_move_down(figure, hor, ver)) {
         ver++;
@@ -403,7 +403,7 @@ GameInfo_t updateCurrentState(void) {
       }
       last_tick = now;
     }
-    attrs.stop = game_over(game.field);
+    game.pause = game_over(game.field) ? 2 : 0;
     game.score += is_full_line(&attrs);
     next_level();
 

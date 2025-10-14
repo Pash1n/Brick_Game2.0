@@ -10,7 +10,6 @@ extern GameInfo_t game;
 extern GameAttrs attrs;
 }
 
-// Глобальный массив для отображения
 static int display_field[20][10];
 
 TetrisAdapter::TetrisAdapter() { init_game(); }
@@ -21,14 +20,12 @@ void TetrisAdapter::userInput(UserAction_t action, bool hold) {
 GameInfo_t TetrisAdapter::getGameState() {
   GameInfo_t state = ::updateCurrentState();
 
-  // Копируем основное поле в display_field
   for (int y = 0; y < 20; y++) {
     for (int x = 0; x < 10; x++) {
       display_field[y][x] = state.field[y][x];
     }
   }
 
-  // Добавляем текущую фигуру
   for (int i = 0; i < 4; i++) {
     for (int j = 0; j < 4; j++) {
       if (figure[i][j]) {
@@ -41,7 +38,6 @@ GameInfo_t TetrisAdapter::getGameState() {
     }
   }
 
-  // Создаем временный указатель для поля отображения
   static int* field_ptrs[20];
   for (int i = 0; i < 20; i++) {
     field_ptrs[i] = display_field[i];
@@ -53,5 +49,4 @@ GameInfo_t TetrisAdapter::getGameState() {
 }
 
 void TetrisAdapter::updateGame() {
-  // Ничего не делаем
 }

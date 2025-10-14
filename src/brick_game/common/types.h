@@ -33,8 +33,6 @@ typedef struct {
 } GameInfo_t;
 
 typedef struct {
-  int stop;
-  int exit;
   int hard_drop;
   int current_color;
 } GameAttrs;
@@ -43,5 +41,11 @@ struct Point {
   int x;
   int y;
 };
+
+typedef enum {
+  GAME_TETRIS,
+  GAME_SNAKE,
+  GAME_NONE
+} GameType_t;
 
 #endif
