@@ -28,13 +28,12 @@ void Model::init_game() {
   nextDirection = Up;
   oldSpeed = gameState_.speed;
   boosted = false;
-  goQuit = false;
   std::fstream in("highscore.hsc");
   if (in.is_open()) {
     in >> gameState_.high_score;
   }
   in.close();
-  gameState_.pause = 1;
+  gameState_.pause = 2;
   gameState_.level = 1;
   gameState_.speed = 550;
   gameState_.score = 0;
@@ -127,7 +126,7 @@ bool Model::checkSnakeCollision(Point head) {
 }
 
 void Model::gameOver() {
-  gameState_.pause = 3;
+  gameState_.pause = 2;
   if (gameState_.high_score < gameState_.score) {
     gameState_.high_score = gameState_.score;
     std::ofstream out("highscore.hsc");
@@ -189,27 +188,25 @@ void Model::boostSpeed() {
 }
 
 void Model::StartAction() {
-  if (gameState_.pause == 1 || gameState_.pause == 4) {
-    gameState_.pause = 0;
-  } else if (gameState_.pause == 3) {
+  if (gameState_.pause == 2) {
     resetGame();
+    gameState_.pause = 0;
+  }
+  if (gameState_.pause == 3) {
     gameState_.pause = 0;
   }
 }
 void Model::PauseAction() {
-  if (gameState_.pause == 2) {
+  if (gameState_.pause == 1) {
     gameState_.pause = 0;
   } else if (gameState_.pause == 0) {
-    gameState_.pause = 2;
+    gameState_.pause = 1;
   }
 }
-bool Model::TerminateAction() {
-  if (gameState_.pause != 4 && gameState_.pause != 3) {
-    gameState_.pause = 4;
-  } else {
-    goQuit = true;
+void Model::TerminateAction() {
+  if (gameState_.pause != 3 && gameState_.pause != 2) {
+    gameState_.pause = 3;
   }
-  return goQuit;
 }
 void Model::DirectionInput(UserAction_t action) {
   if (action == Up && direction != Down || action == Down && direction != Up ||
@@ -220,8 +217,8 @@ void Model::DirectionInput(UserAction_t action) {
 }
 
 Point Model::make_point(int x, int y) {
-    Point p;
-    p.x = x;
-    p.y = y;
-    return p;
+  Point p;
+  p.x = x;
+  p.y = y;
+  return p;
 }

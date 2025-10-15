@@ -33,7 +33,7 @@ class Model {
   void resetGame();
   void StartAction();
   void PauseAction();
-  bool TerminateAction();
+  void TerminateAction();
   void DirectionInput(UserAction_t action);
   void boostSpeed();
   void gameOver();

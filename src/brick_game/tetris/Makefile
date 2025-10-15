@@ -3,7 +3,7 @@ CFLAGS = -Wall -Wextra -Werror -Iinclude -Igui/cli -O0
 TFLAGS = -lncursesw -lcheck -pthread -lm -lgcov -lsubunit
 GFLAGS = --coverage
 
-SRC = game/tetris.c  game/game_logic.c game/tetris_core.c ../../gui/cli/cli.c
+SRC = game/tetris.cpp  game/game_logic.c game/tetris_core.c ../../gui/cli/cli.c
 OBJ = $(SRC:.c=.o)
 NAME = tetris
 

@@ -51,21 +51,21 @@ void draw_menu(int **next, int score, int level, double speed, int *hard_drop,
   mvprintw(1, 27, "SCORE");
   mvprintw(2, 29, "%d", score);
   mvprintw(13, 27, "MODE");
-  mvprintw(14, 25, *hard_drop ? "hard_drop" : "speed_up");
-  mvprintw(19, 25, "HIGHSCORE");
+  // mvprintw(14, 25, *hard_drop ? "hard_drop" : "speed_up");
+  // mvprintw(19, 25, "HIGHSCORE");
   mvprintw(20, 25, "%d", highscore);
   // mvprintw(18, 1, "'s'- change");
   // mvprintw(19, 2, "drop mode");
   attroff(COLOR_PAIR(11));
   attron(COLOR_PAIR(1));
 
-  for (int i = 0; i < 4; ++i) {
-    for (int j = 0; j < 4; ++j) {
-      if (next[i][j]) {
-        mvaddch(i + 5, j * 2 + 25, ' ');
-        mvaddch(i + 5, j * 2 + 26, ' ');
-      }
-    }
-  }
+  // for (int i = 0; i < 4; ++i) {
+  //   for (int j = 0; j < 4; ++j) {
+  //     if (next[i][j]) {
+  //       mvaddch(i + 5, j * 2 + 25, ' ');
+  //       mvaddch(i + 5, j * 2 + 26, ' ');
+  //     }
+  //   }
+  // }
   attroff(COLOR_PAIR(1));
 }

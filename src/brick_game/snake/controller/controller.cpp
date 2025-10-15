@@ -4,16 +4,12 @@
 
 using namespace s21;
 
-Controller::Controller() {
-  model_ = new Model();
-  quit = false;
-}
+Controller::Controller() { model_ = new Model(); }
 
-GameInfo_t& Controller::getGameState() {
-  return model_->updateCurrentState();
-}
+GameInfo_t& Controller::getGameState() { return model_->updateCurrentState(); }
 
 void Controller::userInput(UserAction_t action, bool hold) {
+  GameInfo_t game = getGameState();
   switch (action) {
     case Start:
       model_->StartAction();
@@ -22,7 +18,7 @@ void Controller::userInput(UserAction_t action, bool hold) {
       model_->PauseAction();
       break;
     case Terminate:
-      quit = model_->TerminateAction();
+      model_->TerminateAction();
       break;
     case Action:
       model_->boostSpeed();
@@ -43,5 +39,3 @@ void Controller::updateGame() {
     model_->updateField();
   }
 }
-
-bool Controller::getQuit() { return quit; }

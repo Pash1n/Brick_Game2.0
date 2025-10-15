@@ -1,11 +1,10 @@
 #include "view.h"
 
-#include <QKeyEvent>
 #include <QApplication>
+#include <QKeyEvent>
 #include <QLinearGradient>
 #include <QPainter>
 #include <QRadialGradient>
-#include "../../brick_game/tetris/game/tetris_core.h"
 
 View::View(Adapter* adapter, QWidget* parent)
     : QWidget(parent), adapter_(adapter) {
@@ -33,7 +32,6 @@ void View::paintEvent(QPaintEvent* event) {
   painter.setPen(Qt::white);
   painter.drawText(305, 140, QString("Pause: %1").arg(gameState.pause));
 
-
   int blockCount = 0;
   for (int y = 0; y < 20; ++y) {
     for (int x = 0; x < 10; ++x) {
@@ -42,11 +40,14 @@ void View::paintEvent(QPaintEvent* event) {
   }
   painter.drawText(305, 160, QString("Field blocks: %1").arg(blockCount));
 
-
   int nextCount = 0;
-  for (int i = 0; i < 4; i++) {
-    for (int j = 0; j < 4; j++) {
-      if (gameState.next[i][j] != 0) nextCount++;
+  if (gameState.next != nullptr) {
+    for (int i = 0; i < 4; i++) {
+      for (int j = 0; j < 4; j++) {
+        if (gameState.next[i][j] != 0) {
+          nextCount++;
+        }
+      }
     }
   }
   painter.drawText(305, 180, QString("Next blocks: %1").arg(nextCount));
@@ -55,13 +56,11 @@ void View::paintEvent(QPaintEvent* event) {
     gameTimer_->setInterval(gameState.speed);
   }
 
-
   QLinearGradient bgGradient(0, 0, 0, height());
   bgGradient.setColorAt(0, QColor(30, 30, 60));
   bgGradient.setColorAt(1, QColor(10, 10, 30));
   painter.fillRect(rect(), bgGradient);
 
- 
   painter.setPen(QPen(Qt::white, 3));
   painter.drawRect(0, 0, 300, 600);
   painter.drawRect(300, 0, 200, 600);
@@ -77,32 +76,32 @@ void View::paintEvent(QPaintEvent* event) {
   int circleSize = cellSize - 2 * margin;
 
   if (gameState.pause == 0) {
+    if (gameState.next != nullptr) {
+      painter.drawText(305, 100, "Next:");
+      for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 4; j++) {
+          if (gameState.next[i][j]) {
+            QRect nextRect(305 + j * 20, 120 + i * 20, 18, 18);
 
-    painter.drawText(305, 100, "Next:");
-    for (int i = 0; i < 4; i++) {
-      for (int j = 0; j < 4; j++) {
-        if (gameState.next[i][j]) {
-          QRect nextRect(305 + j * 20, 120 + i * 20, 18, 18);
+            if (gameState.next[i][j] == 1) {
+              painter.setBrush(QColor(120, 255, 255));
+            } else if (gameState.next[i][j] == 2) {
+              painter.setBrush(QColor(120, 120, 255));
+            } else if (gameState.next[i][j] == 3) {
+              painter.setBrush(QColor(255, 200, 120));
+            } else if (gameState.next[i][j] == 4) {
+              painter.setBrush(QColor(255, 255, 120));
+            } else if (gameState.next[i][j] == 5) {
+              painter.setBrush(QColor(120, 255, 120));
+            } else if (gameState.next[i][j] == 6) {
+              painter.setBrush(QColor(255, 120, 255));
+            } else if (gameState.next[i][j] == 7) {
+              painter.setBrush(QColor(255, 120, 120));
+            }
 
-
-          if (gameState.next[i][j] == 1) {
-            painter.setBrush(QColor(120, 255, 255));
-          } else if (gameState.next[i][j] == 2) {
-            painter.setBrush(QColor(120, 120, 255));
-          } else if (gameState.next[i][j] == 3) {
-            painter.setBrush(QColor(255, 200, 120));
-          } else if (gameState.next[i][j] == 4) {
-            painter.setBrush(QColor(255, 255, 120));
-          } else if (gameState.next[i][j] == 5) {
-            painter.setBrush(QColor(120, 255, 120));
-          } else if (gameState.next[i][j] == 6) {
-            painter.setBrush(QColor(255, 120, 255));
-          } else if (gameState.next[i][j] == 7) {
-            painter.setBrush(QColor(255, 120, 120));
+            painter.setPen(QPen(Qt::black, 1));
+            painter.drawEllipse(nextRect);
           }
-
-          painter.setPen(QPen(Qt::black, 1));
-          painter.drawEllipse(nextRect);
         }
       }
     }
@@ -190,8 +189,7 @@ void View::keyPressEvent(QKeyEvent* event) {
   if (!adapter_) return;
 
   UserAction_t action = None;
-  GameInfo_t gameState =
-      adapter_->getGameState(); 
+  GameInfo_t gameState = adapter_->getGameState();
   switch (event->key()) {
     case Qt::Key_Left:
       action = Left;
@@ -210,7 +208,7 @@ void View::keyPressEvent(QKeyEvent* event) {
       break;
     case Qt::Key_Return:
     case Qt::Key_Enter:
-        action = Start;
+      action = Start;
       break;
     case Qt::Key_Q:
       action = Terminate;
@@ -221,15 +219,20 @@ void View::keyPressEvent(QKeyEvent* event) {
   }
 
   if (action != None) {
-    if (gameState.pause == 3) {
-        if (action == Right) {
-            QApplication::quit();
-            return;
-        } else if (action == Left) {
-            adapter_->userInput(Left, false);
-      } else {
-          adapter_->userInput(action, false);
+    if (gameState.pause == 2) {
+      if (action == Terminate) {
+        QApplication::quit();
       }
+    }
+    if (gameState.pause == 3) {
+      if (action == Right) {
+        QApplication::quit();
+        return;
+      } else if (action == Left) {
+        adapter_->userInput(Start, false);
+      }
+    } else {
+      adapter_->userInput(action, false);
     }
   }
   update();
