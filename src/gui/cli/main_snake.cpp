@@ -5,12 +5,14 @@
 
 #include "../../brick_game/common/types.h"
 #include "../../brick_game/snake/controller/controller.h"
-#include "cli.h"
 
 extern "C" {
-void draw_field(int **field);
-void draw_menu(int **next, int score, int level, double speed, int *hard_drop,
-               int highscore);
+#include "cli.h"
+}
+// void draw_field(int **field);
+// void draw_menu(int **next, int score, int level, double speed, int
+// *hard_drop,
+//                int highscore);
 void init_colors() {
   start_color();
   use_default_colors();
@@ -25,7 +27,6 @@ void init_colors() {
   init_pair(9, COLOR_WHITE, COLOR_WHITE);
   init_pair(10, COLOR_YELLOW, COLOR_BLACK);
   init_pair(11, COLOR_WHITE, COLOR_BLACK);
-}
 }
 
 int main() {
@@ -104,19 +105,19 @@ int main() {
     // Используем твою отрисовку из cli.c
     draw_field(state.field);
     draw_menu(NULL, state.score, state.level, state.speed, NULL,
-              state.high_score);
+              state.high_score, 2);
 
     // Дополнительная информация для змейки
-    if (state.pause == 1) {
-      mvprintw(10, 8, "=== PAUSED ===");
-      mvprintw(11, 6, "Press P to continue");
-    } else if (state.pause == 2) {
-      mvprintw(10, 6, "=== SNAKE GAME ===");
-      mvprintw(11, 5, "Press ENTER to start");
-    } else if (state.pause == 3) {
-      mvprintw(10, 8, "=== EXIT? ===");
-      mvprintw(11, 6, "Confirm exit?");
-    }
+    // if (state.pause == 1) {
+    //   mvprintw(10, 8, "=== PAUSED ===");
+    //   mvprintw(11, 6, "Press P to continue");
+    // } else if (state.pause == 2) {
+    //   mvprintw(10, 6, "=== SNAKE GAME ===");
+    //   mvprintw(11, 5, "Press ENTER to start");
+    // } else if (state.pause == 3) {
+    //   mvprintw(10, 8, "=== EXIT? ===");
+    //   mvprintw(11, 6, "Confirm exit?");
+    // }
 
     refresh();
 
