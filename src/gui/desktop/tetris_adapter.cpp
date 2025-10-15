@@ -7,7 +7,6 @@ extern int figure[4][4];
 extern int hor;
 extern int ver;
 extern GameInfo_t game;
-extern GameAttrs attrs;
 }
 
 static int display_field[20][10];

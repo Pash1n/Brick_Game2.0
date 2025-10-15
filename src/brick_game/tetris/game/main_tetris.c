@@ -1,27 +1,27 @@
 #include "../../../gui/cli/cli.h"
+#include "../../common/games.h"
 #include "../../common/types.h"
 #include "game_logic.h"
 #include "tetris_core.h"
 
-int main() {
+int start_tetris() {
   srand(time(NULL));
   setlocale(LC_ALL, "");
   init_ncurses();
   init_colors();
   init_game();
 
-  int exit = 0;
-
-  while (!exit) {
+  while (game.pause != 4) {
     int button = get_user_action(getch());
     userInput(button, false);
-    updateCurrentState();
-    draw_field(game.field);
-    if (!game_over_and_pause(&game, button, figure, &exit)) {
-      draw_menu(game.next, game.score, game.level, game.speed, &attrs.hard_drop,
-                game.high_score, 1);
-      draw_figure(figure, hor, ver);
-      refresh();
+    if (game.pause != 4) {
+      updateCurrentState();
+      draw_field(game.field);
+      if (!draw_state(&game)) {
+        draw_menu(&game, GAME_TETRIS);
+        draw_figure(game, figure, hor, ver);
+        refresh();
+      }
     }
   }
 

@@ -30,22 +30,15 @@ typedef struct {
   int level;
   double speed;
   int pause;
-} GameInfo_t;
-
-typedef struct {
   int hard_drop;
   int current_color;
-} GameAttrs;
+} GameInfo_t;
 
 struct Point {
   int x;
   int y;
 };
 
-typedef enum {
-  GAME_TETRIS,
-  GAME_SNAKE,
-  GAME_NONE
-} GameType_t;
+typedef enum { GAME_TETRIS, GAME_SNAKE, GAME_NONE } GameType_t;
 
 #endif

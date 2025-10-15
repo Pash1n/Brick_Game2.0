@@ -11,7 +11,6 @@
 #include "../../common/types.h"
 
 extern GameInfo_t game;
-extern GameAttrs attrs;
 extern int figures[7][4][4];
 extern int figure[4][4];
 extern int hor;

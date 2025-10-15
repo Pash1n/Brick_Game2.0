@@ -20,7 +20,7 @@ Model::~Model() {
   }
 }
 
-void Model::init_game() {
+void Model::init_game() { // происходит инит и сбрасывается pause
   srand(time(nullptr));
   gameState_ = {};
   snakeLen = 4;
@@ -126,7 +126,7 @@ bool Model::checkSnakeCollision(Point head) {
 }
 
 void Model::gameOver() {
-  gameState_.pause = 2;
+  gameState_.pause = 4;
   if (gameState_.high_score < gameState_.score) {
     gameState_.high_score = gameState_.score;
     std::ofstream out("highscore.hsc");
@@ -135,6 +135,7 @@ void Model::gameOver() {
     }
     out.close();
   }
+  resetGame();
 }
 
 void Model::spawnApple() {
@@ -204,12 +205,18 @@ void Model::PauseAction() {
   }
 }
 void Model::TerminateAction() {
-  if (gameState_.pause != 3 && gameState_.pause != 2) {
+  if (gameState_.pause != 3) {
     gameState_.pause = 3;
   }
 }
 void Model::DirectionInput(UserAction_t action) {
-  if (action == Up && direction != Down || action == Down && direction != Up ||
+  if (gameState_.pause == 3) {
+    if(action == Right) {
+      gameState_.pause = 4;
+    } else if (action == Left) {
+      gameState_.pause = 0;
+    }
+  } else if (action == Up && direction != Down || action == Down && direction != Up ||
       action == Left && direction != Right ||
       action == Right && direction != Left) {
     nextDirection = action;

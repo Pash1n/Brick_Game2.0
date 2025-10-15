@@ -36,27 +36,26 @@ void draw_field(int **field) {
   attroff(COLOR_PAIR(8));
 }
 
-void draw_menu(int **next, int score, int level, double speed, int *hard_drop,
-               int highscore, int game_type) {
+void draw_menu(GameInfo_t *game, int game_type) {
   attron(COLOR_PAIR(8));
   attron(COLOR_PAIR(11));
   mvprintw(4, 27, "NEXT");
   mvprintw(9, 27, "LEVEL");
-  mvprintw(10, 27, "%d", level);
+  mvprintw(10, 27, "%d", game->level);
   mvprintw(16, 27, "SPEED");
-  mvprintw(17, 26, "%.1lf sec.", speed);
+  mvprintw(17, 26, "%.1lf sec.", game->speed);
   mvprintw(1, 27, "SCORE");
-  mvprintw(2, 29, "%d", score);
-  mvprintw(20, 25, "%d", highscore);
+  mvprintw(2, 29, "%d", game->score);
+  mvprintw(20, 25, "%d", game->high_score);
   attroff(COLOR_PAIR(11));
   attron(COLOR_PAIR(1));
-  if (game_type == 1) {
+  if (game_type == GAME_TETRIS) {
     mvprintw(13, 27, "MODE");
-    mvprintw(14, 25, *hard_drop ? "hard_drop" : "speed_up");
+    mvprintw(14, 25, game->hard_drop ? "hard_drop" : "speed_up");
     mvprintw(19, 25, "HIGHSCORE");
     for (int i = 0; i < 4; ++i) {
       for (int j = 0; j < 4; ++j) {
-        if (next[i][j]) {
+        if (game->next[i][j]) {
           mvaddch(i + 5, j * 2 + 25, ' ');
           mvaddch(i + 5, j * 2 + 26, ' ');
         }
@@ -64,4 +63,90 @@ void draw_menu(int **next, int score, int level, double speed, int *hard_drop,
     }
   }
   attroff(COLOR_PAIR(1));
+}
+
+int draw_state(GameInfo_t *game) {
+  int res = 0;
+  if (game->pause == 1) {
+    res = 1;
+    attron(COLOR_PAIR(11));
+    mvprintw(2, 8, "PAUSED");
+    mvprintw(4, 1, "Press -p to continue");
+    mvprintw(7, 7, "'q'-QUIT");
+    attroff(COLOR_PAIR(11));
+  }
+  if (game->pause == 2) {
+    res = 1;
+    attron(COLOR_PAIR(11));
+    mvprintw(6, 2, "PRESS ENTER BUTTON");
+    mvprintw(7, 4, "TO START GAME!");
+    mvprintw(10, 7, "'q'-QUIT");
+    attroff(COLOR_PAIR(11));
+  }
+
+  if (game->pause == 3) {
+    res = 1;
+    draw_field(game->field);
+    attron(COLOR_PAIR(11));
+    mvprintw(2, 8, "EXIT ?");
+    mvprintw(4, 4, "Are you sure??");
+    mvprintw(6, 1, "Left(No)  Right(Yes)");
+    attroff(COLOR_PAIR(11));
+  }
+
+  if (game->pause == 4) {
+    res = 1;
+    draw_field(game->field);
+    attron(COLOR_PAIR(11));
+    mvprintw(2, 6, "GAME OVER");
+    mvprintw(4, 2, "ENTER - Try again");
+    mvprintw(10, 7, "'q'-QUIT");
+    attroff(COLOR_PAIR(11));
+    if (game->high_score < game->score) {
+      attron(COLOR_PAIR(10));
+      mvprintw(12, 2, " CONGRATULATIONS!!! ");
+      mvprintw(13, 2, "  NEW WORLD RECORD  ");
+      mvprintw(14, 2, "                    ");
+      mvprintw(15, 2, "      **%d**      ", game->score);
+      attroff(COLOR_PAIR(10));
+    }
+  }
+
+  return res;
+}
+
+void draw_figure(GameInfo_t game, int figure[4][4], int x, int y) {
+  attron(COLOR_PAIR(game.current_color));
+  for (int i = 0; i < 4; ++i)
+    for (int j = 0; j < 4; ++j)
+      if (figure[i][j]) {
+        mvaddch(y + i, x * 2 + j * 2 + 1, ' ');
+        mvaddch(y + i, x * 2 + j * 2 + 2, ' ');
+      }
+  attroff(COLOR_PAIR(game.current_color));
+}
+
+void init_colors() {
+  start_color();
+  use_default_colors();
+  init_pair(1, 33, 33);
+  init_pair(2, 57, 57);
+  init_pair(3, 82, 82);
+  init_pair(4, 196, 196);
+  init_pair(5, 226, 226);
+  init_pair(6, 90, 90);
+  init_pair(7, 163, 163);
+  init_pair(8, 33, COLOR_BLACK);
+  init_pair(9, COLOR_WHITE, COLOR_WHITE);
+  init_pair(10, COLOR_YELLOW, COLOR_BLACK);
+  init_pair(11, COLOR_WHITE, COLOR_BLACK);
+}
+
+void init_ncurses() {
+  initscr();
+  cbreak();
+  noecho();
+  keypad(stdscr, TRUE);
+  timeout(0);
+  curs_set(0);
 }

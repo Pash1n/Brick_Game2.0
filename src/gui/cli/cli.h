@@ -6,7 +6,10 @@
 #include "../../brick_game/common/types.h"
 
 void draw_field(int **field);
-void draw_menu(int **next, int score, int level, double speed, int *hard_drop,
-               int highscore, int game_type);
+void draw_menu(GameInfo_t *game, int game_type);
+int draw_state(GameInfo_t *game);
+void draw_figure(GameInfo_t game, int figure[4][4], int x, int y);
+void init_colors();
+void init_ncurses();
 
 #endif
