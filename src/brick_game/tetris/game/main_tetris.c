@@ -5,16 +5,15 @@
 #include "tetris_core.h"
 
 int start_tetris() {
-  srand(time(NULL));
   setlocale(LC_ALL, "");
   init_ncurses();
   init_colors();
   init_game();
 
-  while (game.pause != 4) {
+  while (game.pause != 5) {
     int button = get_user_action(getch());
     userInput(button, false);
-    if (game.pause != 4) {
+    if (game.pause != 5) {
       updateCurrentState();
       draw_field(game.field);
       if (!draw_state(&game)) {

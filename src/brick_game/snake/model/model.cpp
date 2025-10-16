@@ -8,7 +8,11 @@
 
 using namespace s21;
 
-Model::Model() { init_game(); }
+Model::Model() {
+  gameState_ = {};
+  init_game();
+  gameState_.pause = 2;
+}
 
 Model::~Model() {
   if (gameState_.field) {
@@ -20,20 +24,18 @@ Model::~Model() {
   }
 }
 
-void Model::init_game() { // происходит инит и сбрасывается pause
+void Model::init_game() {  // происходит инит и сбрасывается pause
   srand(time(nullptr));
-  gameState_ = {};
   snakeLen = 4;
   direction = Up;
   nextDirection = Up;
   oldSpeed = gameState_.speed;
   boosted = false;
-  std::fstream in("highscore.hsc");
+  std::fstream in("snake_highscore.hsc");
   if (in.is_open()) {
     in >> gameState_.high_score;
   }
   in.close();
-  gameState_.pause = 2;
   gameState_.level = 1;
   gameState_.speed = 550;
   gameState_.score = 0;
@@ -44,8 +46,8 @@ void Model::init_game() { // происходит инит и сбрасывае
   for (int i = 0; i < MAX_LEN_SNAKE; ++i) {
     snake[i] = make_point(0, 0);
   }
-  apple = make_point(0, 0);
-  gameState_.field[apple.x][apple.y] = 2;
+  // spawnApple();
+  //  gameState_.field[apple.x][apple.y] = 2;
   snake[0] = make_point(16, 5);
   snake[1] = make_point(17, 5);
   snake[2] = make_point(18, 5);
@@ -67,7 +69,6 @@ void Model::updateField() {
   for (int i = 1; i < snakeLen; ++i) {
     gameState_.field[snake[i].x][snake[i].y] = 1;
   }
-
   gameState_.field[apple.x][apple.y] = 2;
 }
 
@@ -128,14 +129,12 @@ bool Model::checkSnakeCollision(Point head) {
 void Model::gameOver() {
   gameState_.pause = 4;
   if (gameState_.high_score < gameState_.score) {
-    gameState_.high_score = gameState_.score;
-    std::ofstream out("highscore.hsc");
+    std::ofstream out("snake_highscore.hsc");
     if (out.is_open()) {
-      out << gameState_.high_score << std::endl;
+      out << gameState_.score << std::endl;
     }
     out.close();
   }
-  resetGame();
 }
 
 void Model::spawnApple() {
@@ -189,11 +188,8 @@ void Model::boostSpeed() {
 }
 
 void Model::StartAction() {
-  if (gameState_.pause == 2) {
+  if (gameState_.pause == 2 || gameState_.pause == 4) {
     resetGame();
-    gameState_.pause = 0;
-  }
-  if (gameState_.pause == 3) {
     gameState_.pause = 0;
   }
 }
@@ -204,21 +200,19 @@ void Model::PauseAction() {
     gameState_.pause = 1;
   }
 }
-void Model::TerminateAction() {
-  if (gameState_.pause != 3) {
-    gameState_.pause = 3;
-  }
-}
+void Model::TerminateAction() { gameState_.pause = 3; }
+
 void Model::DirectionInput(UserAction_t action) {
   if (gameState_.pause == 3) {
-    if(action == Right) {
-      gameState_.pause = 4;
+    if (action == Right) {
+      gameState_.pause = 5;
     } else if (action == Left) {
       gameState_.pause = 0;
     }
-  } else if (action == Up && direction != Down || action == Down && direction != Up ||
-      action == Left && direction != Right ||
-      action == Right && direction != Left) {
+  } else if (action == Up && direction != Down ||
+             action == Down && direction != Up ||
+             action == Left && direction != Right ||
+             action == Right && direction != Left) {
     nextDirection = action;
   }
 }

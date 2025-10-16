@@ -182,6 +182,16 @@ void View::paintEvent(QPaintEvent* event) {
     painter.drawText(140, 200, "EXIT ?");
     painter.drawText(100, 220, "ARE YOU SURE ?");
     painter.drawText(60, 240, "'Left' - continue, 'Right' - Exit");
+  } else if (gameState.pause == 4) {
+    painter.drawText(110, 220, "GAME OVER");
+    painter.drawText(90, 240, "ENTER - Try again");
+    painter.drawText(120, 260, "'q'-QUIT");
+    if (gameState.high_score < gameState.score) {
+      painter.drawText(81, 460, " CONGRATULATIONS!!!! ");
+      painter.drawText(80, 480, "  NEW WORLD RECORD  ");
+      painter.drawText(80, 500, "                    ");
+      painter.drawText(145, 520, QString("%1").arg(gameState.score));
+    }
   }
 }
 
@@ -229,7 +239,7 @@ void View::keyPressEvent(QKeyEvent* event) {
         QApplication::quit();
         return;
       } else if (action == Left) {
-        adapter_->userInput(Start, false);
+        adapter_->userInput(Left, false);
       }
     } else {
       adapter_->userInput(action, false);

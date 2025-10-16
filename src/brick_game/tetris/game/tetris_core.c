@@ -3,12 +3,12 @@
 GameInfo_t game;
 int figures[7][4][4] = {
     {{0, 0, 0, 0}, {0, 0, 1, 0}, {0, 1, 1, 1}, {0, 0, 0, 0}},
-    {{0, 0, 0, 0}, {0, 0, 0, 0}, {2, 2, 2, 2}, {0, 0, 0, 0}},
-    {{0, 0, 0, 0}, {0, 3, 3, 0}, {0, 0, 3, 3}, {0, 0, 0, 0}},
-    {{0, 0, 0, 0}, {0, 0, 4, 4}, {0, 4, 4, 0}, {0, 0, 0, 0}},
-    {{0, 0, 0, 0}, {0, 5, 0, 0}, {0, 5, 5, 5}, {0, 0, 0, 0}},
-    {{0, 0, 0, 0}, {0, 0, 0, 6}, {0, 6, 6, 6}, {0, 0, 0, 0}},
-    {{0, 0, 0, 0}, {0, 7, 7, 0}, {0, 7, 7, 0}, {0, 0, 0, 0}}};
+    {{0, 0, 0, 0}, {1, 1, 1, 1}, {0, 0, 0, 0}, {0, 0, 0, 0}},
+    {{0, 0, 0, 0}, {0, 1, 1, 0}, {0, 0, 1, 1}, {0, 0, 0, 0}},
+    {{0, 0, 0, 0}, {0, 0, 1, 1}, {0, 1, 1, 0}, {0, 0, 0, 0}},
+    {{0, 0, 0, 0}, {0, 1, 0, 0}, {0, 1, 1, 1}, {0, 0, 0, 0}},
+    {{0, 0, 0, 0}, {0, 0, 0, 1}, {0, 1, 1, 1}, {0, 0, 0, 0}},
+    {{0, 0, 0, 0}, {0, 1, 1, 0}, {0, 1, 1, 0}, {0, 0, 0, 0}}};
 int figure[4][4] = {{0}};
 int hor = FIELD_WIDTH / 3;
 int ver = 0;
@@ -36,8 +36,7 @@ void choose_figure(int current[4][4]) {
 
 void rotate_figure(int figure[4][4], int new_figure[4][4]) {
   for (int i = 0; i < 4; ++i)
-    for (int j = 0; j < 4; ++j)
-      new_figure[i][j] = 0;
+    for (int j = 0; j < 4; ++j) new_figure[i][j] = 0;
 
   for (int i = 0; i < 4; ++i) {
     for (int j = 0; j < 4; ++j) {
@@ -111,21 +110,21 @@ int is_full_line() {
     }
   }
   switch (lines) {
-  case 1:
-    score = 100;
-    break;
-  case 2:
-    score = 300;
-    break;
-  case 3:
-    score = 700;
-    break;
-  case 4:
-    score = 1500;
-    break;
-  default:
-    score = 0;
-    break;
+    case 1:
+      score = 100;
+      break;
+    case 2:
+      score = 300;
+      break;
+    case 3:
+      score = 700;
+      break;
+    case 4:
+      score = 1500;
+      break;
+    default:
+      score = 0;
+      break;
   }
   return score;
 }
@@ -144,85 +143,85 @@ void userInput(UserAction_t action, bool hold) {
   if (hold) {
   }
   switch (action) {
-  case Start:
-    if (game.pause == 2) {
-      init_game();
-      choose_figure(figure);
-      game.pause = 0;
-    }
-    if (game.pause == 3 && game.next) {
-      game.pause = 0;
-    }
-    break;
-  case Terminate:
-    game.pause = 3;
-    break;
-  case Pause:
-    if (game.pause != 2 && game.pause != 3) {
-      game.pause = game.pause == 1 ? 0 : 1;
-    }
-    break;
-  case Down:
-    if (!game.pause && can_move_down(figure, hor, ver)) {
-      if (game.hard_drop) {
-        while (can_move_down(figure, hor, ver)) {
+    case Start:
+      if (game.pause == 2 || game.pause == 4) {
+        init_game();
+        choose_figure(figure);
+        game.pause = 0;
+      }
+      if (game.pause == 3 && game.next) {
+        game.pause = 0;
+      }
+      break;
+    case Terminate:
+      game.pause = 3;
+      break;
+    case Pause:
+      if (game.pause != 2 && game.pause != 3) {
+        game.pause = game.pause == 1 ? 0 : 1;
+      }
+      break;
+    case Down:
+      if (!game.pause && can_move_down(figure, hor, ver)) {
+        if (game.hard_drop) {
+          while (can_move_down(figure, hor, ver)) {
+            ver++;
+          }
+        } else {
           ver++;
         }
-      } else {
-        ver++;
       }
-    }
-    if (!can_move_down(figure, hor, ver) && !game.pause) {
-      ver--;
-      place_figure(figure, &hor, &ver);
-    }
-    break;
-  case Action:
-    if (!game.pause) {
-      int temp[4][4] = {{0}};
-      int new[4][4] = {{0}};
-      copy_figure(figure, temp);
-      int res = can_rotate(temp, new, hor, ver);
-      if (res == 2) {
-        if (can_move_right(figure, hor, ver)) {
-          hor++;
+      if (!can_move_down(figure, hor, ver) && !game.pause) {
+        ver--;
+        place_figure(figure, &hor, &ver);
+      }
+      break;
+    case Action:
+      if (!game.pause) {
+        int temp[4][4] = {{0}};
+        int new[4][4] = {{0}};
+        copy_figure(figure, temp);
+        int res = can_rotate(temp, new, hor, ver);
+        if (res == 2) {
+          if (can_move_right(figure, hor, ver)) {
+            hor++;
+          }
+          break;
         }
-        break;
+        if (res == 3) {
+          if (can_move_left(figure, hor, ver)) {
+            hor--;
+          }
+          break;
+        }
+        if (res) {
+          rotate_figure(figure, new);
+        }
       }
-      if (res == 3) {
+      break;
+    case Left:
+      if (game.pause == 3) {
+        game.pause = 0;
+      } else if (game.pause == 0) {
         if (can_move_left(figure, hor, ver)) {
           hor--;
         }
-        break;
       }
-      if (res) {
-        rotate_figure(figure, new);
+      break;
+    case Right:
+      if (game.pause == 3) {
+        game.pause = 5;
+      } else if (game.pause == 0) {
+        if (can_move_right(figure, hor, ver)) {
+          hor++;
+        }
       }
-    }
-    break;
-  case Left:
-    if (game.pause == 3) {
-      game.pause = 0;
-    } else if (game.pause == 0) {
-      if (can_move_left(figure, hor, ver)) {
-        hor--;
-      }
-    }
-    break;
-  case Right:
-    if (game.pause == 3) {
-      game.pause = 4;
-    } else if (game.pause == 0) {
-      if (can_move_right(figure, hor, ver)) {
-        hor++;
-      }
-    }
-    break;
-  case Up:
-    game.hard_drop = !(game.hard_drop);
-    break;
-  case None:
-    break;
+      break;
+    case Up:
+      game.hard_drop = !(game.hard_drop);
+      break;
+    case None:
+      break;
   }
 }
 
@@ -234,6 +233,7 @@ double get_time() {
 
 void init_game() {
   int code = 0;
+  srand(time(NULL));
   game.field = calloc(FIELD_HEIGHT + 1, sizeof(int *));
   if (!game.field) {
     code = 1;
@@ -274,7 +274,7 @@ void init_game() {
     game.high_score = 0;
     game.hard_drop = 1;
   }
-  FILE *fp = fopen(".highscores.hsc", "r");
+  FILE *fp = fopen("teris_highscore.hsc", "r");
   if (fp != NULL) {
     if (fscanf(fp, "%d", &game.high_score) != 1) {
       game.high_score = 0;
@@ -409,12 +409,17 @@ GameInfo_t updateCurrentState(void) {
       }
       last_tick = now;
     }
-    game.pause = game_over(game.field) ? 2 : 0;
+    game.pause = game_over(game.field) ? 4 : 0;
     game.score += is_full_line(&game);
     next_level();
-
-    if (game.score > game.high_score) {
-      game.high_score = game.score;
+    if (game.pause == 4) {
+      if (game.score > game.high_score) {
+        FILE *fp = fopen("teris_highscore.hsc", "w");
+        if (fp != NULL) {
+          fprintf(fp, "%d", game.score);
+          fclose(fp);
+        }
+      }
     }
   }
 

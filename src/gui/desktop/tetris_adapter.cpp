@@ -1,7 +1,5 @@
 #include "tetris_adapter.h"
 
-#include <QDebug>
-
 extern "C" {
 extern int figure[4][4];
 extern int hor;
@@ -48,4 +46,5 @@ GameInfo_t TetrisAdapter::getGameState() {
 }
 
 void TetrisAdapter::updateGame() {
+  ::updateCurrentState();  // ← возможно это нужно!
 }

@@ -7,8 +7,8 @@ extern int start_snake();
 void show_menu() {
   int choice = 0;
   char *items[] = {"TETRIS", "SNAKE", "EXIT"};
-
-  while (1) {
+  int exit = 0;
+  while (!exit) {
     clear();
     printw("=== BRICK GAME ===\n\n");
 
@@ -35,7 +35,7 @@ void show_menu() {
       else if (choice == 1)
         start_snake();
       else
-        break;
+        exit = 1;
     }
   }
 }

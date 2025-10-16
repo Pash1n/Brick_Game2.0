@@ -46,13 +46,13 @@ void draw_menu(GameInfo_t *game, int game_type) {
   mvprintw(17, 26, "%.1lf sec.", game->speed);
   mvprintw(1, 27, "SCORE");
   mvprintw(2, 29, "%d", game->score);
+  mvprintw(19, 25, "HIGHSCORE");
   mvprintw(20, 25, "%d", game->high_score);
   attroff(COLOR_PAIR(11));
   attron(COLOR_PAIR(1));
   if (game_type == GAME_TETRIS) {
     mvprintw(13, 27, "MODE");
     mvprintw(14, 25, game->hard_drop ? "hard_drop" : "speed_up");
-    mvprintw(19, 25, "HIGHSCORE");
     for (int i = 0; i < 4; ++i) {
       for (int j = 0; j < 4; ++j) {
         if (game->next[i][j]) {
@@ -104,10 +104,10 @@ int draw_state(GameInfo_t *game) {
     attroff(COLOR_PAIR(11));
     if (game->high_score < game->score) {
       attron(COLOR_PAIR(10));
-      mvprintw(12, 2, " CONGRATULATIONS!!! ");
-      mvprintw(13, 2, "  NEW WORLD RECORD  ");
-      mvprintw(14, 2, "                    ");
-      mvprintw(15, 2, "      **%d**      ", game->score);
+      mvprintw(12, 1, " CONGRATULATIONS!!! ");
+      mvprintw(13, 1, "  NEW WORLD RECORD  ");
+      mvprintw(14, 1, "                    ");
+      mvprintw(15, 1, "      **%d**      ", game->score);
       attroff(COLOR_PAIR(10));
     }
   }

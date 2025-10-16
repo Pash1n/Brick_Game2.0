@@ -14,12 +14,6 @@ extern "C" {
 
 #include "game_adapter.h"
 
-// extern "C" {
-// void init_game();
-// void userInput(UserAction_t action, bool hold);
-// GameInfo_t updateCurrentState(void);
-// }
-
 class TetrisAdapter : public Adapter {
  public:
   TetrisAdapter();

@@ -3,16 +3,15 @@
 #include <stdlib.h>
 #include <time.h>
 
+#include "../../brick_game/common/games.h"
 #include "../../brick_game/common/types.h"
 #include "../../brick_game/snake/controller/controller.h"
-#include "../../brick_game/common/games.h"
 
 extern "C" {
 #include "cli.h"
 }
 
 extern "C" int start_snake() {
-  // Инициализация ncurses
   srand(time(NULL));
   setlocale(LC_ALL, "");
 
@@ -26,10 +25,9 @@ extern "C" int start_snake() {
 
   s21::Controller snake_controller;
 
-
   GameInfo_t state = {0};
 
-  while (state.pause != 4) {
+  while (state.pause != 5) {
     int ch = getch();
     UserAction_t action = None;
 
@@ -57,7 +55,7 @@ extern "C" int start_snake() {
       case 10:
       case ' ':
         action = Start;
-        break; 
+        break;
     }
 
     if (action != None) {
@@ -66,22 +64,19 @@ extern "C" int start_snake() {
 
     snake_controller.updateGame();
 
-    
     state = snake_controller.getGameState();
-    if(state.pause != 4) {
+    if (state.pause != 5) {
       clear();
 
       draw_field(state.field);
       draw_menu(&state, GAME_SNAKE);
       draw_state(&state);
 
-      
       refresh();
 
       napms(50);
     }
   }
-
 
   endwin();
   return 0;
