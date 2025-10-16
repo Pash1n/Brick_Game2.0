@@ -20,8 +20,8 @@ int main(int argc, char *argv[]) {
   QVBoxLayout *layout = new QVBoxLayout(&menu);
 
   QLabel *label = new QLabel("Choose game:");
-  QPushButton *tetrisBtn = new QPushButton("🎮 Tetris");
-  QPushButton *snakeBtn = new QPushButton("🐍 Snake");
+  QPushButton *tetrisBtn = new QPushButton("Tetris");
+  QPushButton *snakeBtn = new QPushButton("Snake");
 
   layout->addWidget(label);
   layout->addWidget(tetrisBtn);
