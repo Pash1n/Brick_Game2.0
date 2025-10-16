@@ -15,7 +15,7 @@ int start_tetris() {
     userInput(button, false);
     if (game.pause != 5) {
       updateCurrentState();
-      draw_field(game.field);
+      draw_field(game);
       if (!draw_state(&game)) {
         draw_menu(&game, GAME_TETRIS);
         draw_figure(game, figure, hor, ver);

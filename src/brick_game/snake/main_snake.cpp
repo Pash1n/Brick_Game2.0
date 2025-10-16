@@ -68,7 +68,7 @@ extern "C" int start_snake() {
     if (state.pause != 5) {
       clear();
 
-      draw_field(state.field);
+      draw_field(state);
       draw_menu(&state, GAME_SNAKE);
       draw_state(&state);
 

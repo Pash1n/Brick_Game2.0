@@ -3,7 +3,7 @@
 #include <locale.h>
 #include <stdlib.h>
 
-void draw_field(int **field) {
+void draw_field(GameInfo_t game) {
   attron(COLOR_PAIR(8));
   for (int i = 1; i < FIELD_HEIGHT + 1; ++i) {
     for (int j = 1; j < FIELD_WIDTH * 3 + 5; ++j) {
@@ -22,18 +22,20 @@ void draw_field(int **field) {
   mvprintw(BOARDS_BEGIN, BOARDS_BEGIN, "]><><><><><><><><><><[]><><><><><><[]");
   mvprintw(BOARDS_BEGIN + FIELD_HEIGHT + 1, BOARDS_BEGIN,
            "]><><><><><><><><><><[]><><><><><><[]");
-  for (int i = 0; i < FIELD_HEIGHT; ++i) {
-    for (int j = 0; j < FIELD_WIDTH; ++j) {
-      if (field[i][j]) {
-        attron(COLOR_PAIR(field[i][j]));
-        mvprintw(BOARDS_BEGIN + i + 1, BOARDS_BEGIN + j * 2 + 1, " ");
-        mvprintw(BOARDS_BEGIN + i + 1, BOARDS_BEGIN + j * 2 + 2, " ");
-        attroff(COLOR_PAIR(field[i][j]));
+  if (!game.pause) {
+    for (int i = 0; i < FIELD_HEIGHT; ++i) {
+      for (int j = 0; j < FIELD_WIDTH; ++j) {
+        if (game.field[i][j]) {
+          attron(COLOR_PAIR(game.field[i][j]));
+          mvprintw(BOARDS_BEGIN + i + 1, BOARDS_BEGIN + j * 2 + 1, " ");
+          mvprintw(BOARDS_BEGIN + i + 1, BOARDS_BEGIN + j * 2 + 2, " ");
+          attroff(COLOR_PAIR(game.field[i][j]));
+        }
       }
     }
-  }
 
-  attroff(COLOR_PAIR(8));
+    attroff(COLOR_PAIR(8));
+  }
 }
 
 void draw_menu(GameInfo_t *game, int game_type) {
@@ -86,7 +88,7 @@ int draw_state(GameInfo_t *game) {
 
   if (game->pause == 3) {
     res = 1;
-    draw_field(game->field);
+    draw_field(*game);
     attron(COLOR_PAIR(11));
     mvprintw(2, 8, "EXIT ?");
     mvprintw(4, 4, "Are you sure??");
@@ -96,7 +98,7 @@ int draw_state(GameInfo_t *game) {
 
   if (game->pause == 4) {
     res = 1;
-    draw_field(game->field);
+    draw_field(*game);
     attron(COLOR_PAIR(11));
     mvprintw(2, 6, "GAME OVER");
     mvprintw(4, 2, "ENTER - Try again");
