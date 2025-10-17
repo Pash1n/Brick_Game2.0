@@ -26,6 +26,9 @@ void draw_field(GameInfo_t game) {
     for (int i = 0; i < FIELD_HEIGHT; ++i) {
       for (int j = 0; j < FIELD_WIDTH; ++j) {
         if (game.field[i][j]) {
+          if (game.field[i][j] == 9) {
+            napms(300);
+          }
           attron(COLOR_PAIR(game.field[i][j]));
           mvprintw(BOARDS_BEGIN + i + 1, BOARDS_BEGIN + j * 2 + 1, " ");
           mvprintw(BOARDS_BEGIN + i + 1, BOARDS_BEGIN + j * 2 + 2, " ");
@@ -50,8 +53,6 @@ void draw_menu(GameInfo_t *game, int game_type) {
   mvprintw(2, 29, "%d", game->score);
   mvprintw(19, 25, "HIGHSCORE");
   mvprintw(20, 25, "%d", game->high_score);
-  attroff(COLOR_PAIR(11));
-  attron(COLOR_PAIR(1));
   if (game_type == GAME_TETRIS) {
     mvprintw(13, 27, "MODE");
     mvprintw(14, 25, game->hard_drop ? "hard_drop" : "speed_up");
@@ -64,6 +65,7 @@ void draw_menu(GameInfo_t *game, int game_type) {
       }
     }
   }
+  attroff(COLOR_PAIR(11));
   attroff(COLOR_PAIR(1));
 }
 
