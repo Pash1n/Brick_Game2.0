@@ -29,7 +29,6 @@ void Model::init_game() {  // происходит инит и сбрасыва�
   snakeLen = 4;
   direction = Up;
   nextDirection = Up;
-  oldSpeed = gameState_.speed;
   boosted = false;
   std::fstream in("snake_highscore.hsc");
   if (in.is_open()) {
@@ -38,6 +37,7 @@ void Model::init_game() {  // происходит инит и сбрасыва�
   in.close();
   gameState_.level = 1;
   gameState_.speed = 550;
+  oldSpeed = gameState_.speed;
   gameState_.score = 0;
   gameState_.field = new int*[FIELD_HEIGHT];
   for (int i = 0; i < FIELD_HEIGHT; ++i) {
@@ -65,11 +65,11 @@ void Model::updateField() {
       gameState_.field[i][j] = 0;
     }
   }
-  gameState_.field[snake[0].x][snake[0].y] = 3;
+  gameState_.field[snake[0].x][snake[0].y] = 8;
   for (int i = 1; i < snakeLen; ++i) {
-    gameState_.field[snake[i].x][snake[i].y] = 1;
+    gameState_.field[snake[i].x][snake[i].y] = 5;
   }
-  gameState_.field[apple.x][apple.y] = 2;
+  gameState_.field[apple.x][apple.y] = 7;
 }
 
 void Model::moveSnake() {

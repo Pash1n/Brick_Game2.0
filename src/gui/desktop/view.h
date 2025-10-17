@@ -12,10 +12,12 @@ class View : public QWidget {
   View(Adapter* adapter, QWidget* parent = nullptr);
   void paintEvent(QPaintEvent* event) override;
   void keyPressEvent(QKeyEvent* event) override;
+  void setGradient(QPainter& painter, const QRect& rect, int type);
 
  private:
   Adapter* adapter_;
   QTimer* gameTimer_;
+  // int gameType;
 };
 
 #endif

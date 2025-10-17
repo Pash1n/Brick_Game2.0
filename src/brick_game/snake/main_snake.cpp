@@ -18,7 +18,7 @@ extern "C" int start_snake() {
   initscr();
   noecho();
   curs_set(0);
-  timeout(100);
+
   keypad(stdscr, TRUE);
   start_color();
   init_colors();
@@ -26,6 +26,8 @@ extern "C" int start_snake() {
   s21::Controller snake_controller;
 
   GameInfo_t state = {0};
+  state = snake_controller.getGameState();
+  timeout(state.speed);
 
   while (state.pause != 5) {
     int ch = getch();

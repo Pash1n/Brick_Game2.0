@@ -14,7 +14,6 @@ int main(int argc, char *argv[]) {
   // Простое диалоговое окно выбора игры
   QDialog menu;
   menu.setWindowTitle("BrickGame 2.0");
-  view.move(100, 100);
   menu.setFixedSize(250, 150);
 
   QVBoxLayout *layout = new QVBoxLayout(&menu);

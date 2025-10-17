@@ -4,7 +4,7 @@
 #include <stdlib.h>
 
 void draw_field(GameInfo_t game) {
-  attron(COLOR_PAIR(8));
+  attron(COLOR_PAIR(12));
   for (int i = 1; i < FIELD_HEIGHT + 1; ++i) {
     for (int j = 1; j < FIELD_WIDTH * 3 + 5; ++j) {
       if (j > 0 && j < FIELD_WIDTH * 2 + 1) {
@@ -34,18 +34,18 @@ void draw_field(GameInfo_t game) {
       }
     }
 
-    attroff(COLOR_PAIR(8));
+    attroff(COLOR_PAIR(12));
   }
 }
 
 void draw_menu(GameInfo_t *game, int game_type) {
-  attron(COLOR_PAIR(8));
+  attron(COLOR_PAIR(12));
   attron(COLOR_PAIR(11));
   mvprintw(4, 27, "NEXT");
   mvprintw(9, 27, "LEVEL");
   mvprintw(10, 27, "%d", game->level);
   mvprintw(16, 27, "SPEED");
-  mvprintw(17, 26, "%.1lf sec.", game->speed);
+  mvprintw(17, 26, "%.1lf", game->speed);
   mvprintw(1, 27, "SCORE");
   mvprintw(2, 29, "%d", game->score);
   mvprintw(19, 25, "HIGHSCORE");
@@ -138,10 +138,11 @@ void init_colors() {
   init_pair(5, 226, 226);
   init_pair(6, 90, 90);
   init_pair(7, 163, 163);
-  init_pair(8, 33, COLOR_BLACK);
+  init_pair(8, 33, COLOR_GREEN);
   init_pair(9, COLOR_WHITE, COLOR_WHITE);
   init_pair(10, COLOR_YELLOW, COLOR_BLACK);
   init_pair(11, COLOR_WHITE, COLOR_BLACK);
+  init_pair(12, 33, COLOR_BLACK);
 }
 
 void init_ncurses() {
@@ -149,6 +150,5 @@ void init_ncurses() {
   cbreak();
   noecho();
   keypad(stdscr, TRUE);
-  timeout(0);
   curs_set(0);
 }

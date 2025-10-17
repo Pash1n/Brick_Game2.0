@@ -16,7 +16,7 @@ View::View(Adapter* adapter, QWidget* parent)
     update();
   });
 
-  gameTimer_->start(100);
+  gameTimer_->start(550);
 }
 
 void View::paintEvent(QPaintEvent* event) {
@@ -30,27 +30,6 @@ void View::paintEvent(QPaintEvent* event) {
   QPainter painter(this);
   painter.setRenderHint(QPainter::Antialiasing);
   painter.setPen(Qt::white);
-  painter.drawText(305, 140, QString("Pause: %1").arg(gameState.pause));
-
-  int blockCount = 0;
-  for (int y = 0; y < 20; ++y) {
-    for (int x = 0; x < 10; ++x) {
-      if (gameState.field[y][x] != 0) blockCount++;
-    }
-  }
-  painter.drawText(305, 160, QString("Field blocks: %1").arg(blockCount));
-
-  int nextCount = 0;
-  if (gameState.next != nullptr) {
-    for (int i = 0; i < 4; i++) {
-      for (int j = 0; j < 4; j++) {
-        if (gameState.next[i][j] != 0) {
-          nextCount++;
-        }
-      }
-    }
-  }
-  painter.drawText(305, 180, QString("Next blocks: %1").arg(nextCount));
 
   if (gameTimer_->interval() != gameState.speed) {
     gameTimer_->setInterval(gameState.speed);
@@ -77,95 +56,29 @@ void View::paintEvent(QPaintEvent* event) {
 
   if (gameState.pause == 0) {
     if (gameState.next != nullptr) {
-      painter.drawText(305, 100, "Next:");
+      painter.drawText(305, 120, "Next:");
       for (int i = 0; i < 4; i++) {
         for (int j = 0; j < 4; j++) {
           if (gameState.next[i][j]) {
-            QRect nextRect(305 + j * 20, 120 + i * 20, 18, 18);
-
-            if (gameState.next[i][j] == 1) {
-              painter.setBrush(QColor(120, 255, 255));
-            } else if (gameState.next[i][j] == 2) {
-              painter.setBrush(QColor(120, 120, 255));
-            } else if (gameState.next[i][j] == 3) {
-              painter.setBrush(QColor(255, 200, 120));
-            } else if (gameState.next[i][j] == 4) {
-              painter.setBrush(QColor(255, 255, 120));
-            } else if (gameState.next[i][j] == 5) {
-              painter.setBrush(QColor(120, 255, 120));
-            } else if (gameState.next[i][j] == 6) {
-              painter.setBrush(QColor(255, 120, 255));
-            } else if (gameState.next[i][j] == 7) {
-              painter.setBrush(QColor(255, 120, 120));
-            }
-
-            painter.setPen(QPen(Qt::black, 1));
+            QRect nextRect(355 + j * 20, 120 + i * 20, 18, 18);
+            setGradient(painter, nextRect, 2);
             painter.drawEllipse(nextRect);
           }
         }
       }
+      painter.setPen(QPen(Qt::white, 3));
+      painter.drawText(
+          305, 300,
+          QString("drop_type: %1")
+              .arg(gameState.hard_drop ? "hard_drop" : "speed_up"));
     }
 
     for (int y = 0; y < 20; ++y) {
       for (int x = 0; x < 10; ++x) {
-        QRect circleRect(x * cellSize + margin, y * cellSize + margin,
-                         circleSize, circleSize);
-
-        if (gameState.field[y][x] == 1) {
-          QRadialGradient gradient(circleRect.center(), circleSize / 2);
-          gradient.setColorAt(0, QColor(120, 255, 255));
-          gradient.setColorAt(0.7, QColor(60, 200, 200));
-          gradient.setColorAt(1, QColor(40, 160, 160));
-          painter.setBrush(gradient);
-          painter.setPen(QPen(QColor(30, 120, 120), 2));
-          painter.drawEllipse(circleRect);
-        } else if (gameState.field[y][x] == 2) {
-          QRadialGradient gradient(circleRect.center(), circleSize / 2);
-          gradient.setColorAt(0, QColor(120, 120, 255));
-          gradient.setColorAt(0.7, QColor(60, 60, 200));
-          gradient.setColorAt(1, QColor(40, 40, 160));
-          painter.setBrush(gradient);
-          painter.setPen(QPen(QColor(30, 30, 120), 2));
-          painter.drawEllipse(circleRect);
-        } else if (gameState.field[y][x] == 3) {
-          QRadialGradient gradient(circleRect.center(), circleSize / 2);
-          gradient.setColorAt(0, QColor(255, 200, 120));
-          gradient.setColorAt(0.7, QColor(255, 150, 60));
-          gradient.setColorAt(1, QColor(200, 120, 40));
-          painter.setBrush(gradient);
-          painter.setPen(QPen(QColor(180, 100, 30), 2));
-          painter.drawEllipse(circleRect);
-        } else if (gameState.field[y][x] == 4) {
-          QRadialGradient gradient(circleRect.center(), circleSize / 2);
-          gradient.setColorAt(0, QColor(255, 255, 120));
-          gradient.setColorAt(0.7, QColor(255, 255, 60));
-          gradient.setColorAt(1, QColor(200, 200, 40));
-          painter.setBrush(gradient);
-          painter.setPen(QPen(QColor(180, 180, 30), 2));
-          painter.drawEllipse(circleRect);
-        } else if (gameState.field[y][x] == 5) {
-          QRadialGradient gradient(circleRect.center(), circleSize / 2);
-          gradient.setColorAt(0, QColor(120, 255, 120));
-          gradient.setColorAt(0.7, QColor(60, 200, 60));
-          gradient.setColorAt(1, QColor(40, 160, 40));
-          painter.setBrush(gradient);
-          painter.setPen(QPen(QColor(30, 120, 30), 2));
-          painter.drawEllipse(circleRect);
-        } else if (gameState.field[y][x] == 6) {
-          QRadialGradient gradient(circleRect.center(), circleSize / 2);
-          gradient.setColorAt(0, QColor(255, 120, 255));
-          gradient.setColorAt(0.7, QColor(200, 60, 200));
-          gradient.setColorAt(1, QColor(160, 40, 160));
-          painter.setBrush(gradient);
-          painter.setPen(QPen(QColor(120, 30, 120), 2));
-          painter.drawEllipse(circleRect);
-        } else if (gameState.field[y][x] == 7) {
-          QRadialGradient gradient(circleRect.center(), circleSize / 2);
-          gradient.setColorAt(0, QColor(255, 120, 120));
-          gradient.setColorAt(0.7, QColor(255, 60, 60));
-          gradient.setColorAt(1, QColor(200, 40, 40));
-          painter.setBrush(gradient);
-          painter.setPen(QPen(QColor(180, 30, 30), 2));
+        if (gameState.field[y][x]) {
+          QRect circleRect(x * cellSize + margin, y * cellSize + margin,
+                           circleSize, circleSize);
+          setGradient(painter, circleRect, gameState.field[y][x]);
           painter.drawEllipse(circleRect);
         }
       }
@@ -246,4 +159,69 @@ void View::keyPressEvent(QKeyEvent* event) {
     }
   }
   update();
+}
+
+void View::setGradient(QPainter& painter, const QRect& rect, int type) {
+  QRadialGradient gradient(rect.center(), rect.width() / 2);
+  switch (type) {
+    case 1:
+      gradient.setColorAt(0, QColor(120, 255, 255));
+      gradient.setColorAt(0.7, QColor(60, 200, 200));
+      gradient.setColorAt(1, QColor(40, 160, 160));
+      painter.setBrush(gradient);
+      painter.setPen(QPen(QColor(30, 120, 120), 2));
+      break;
+    case 2:
+      gradient.setColorAt(0, QColor(120, 120, 255));
+      gradient.setColorAt(0.7, QColor(60, 60, 200));
+      gradient.setColorAt(1, QColor(40, 40, 160));
+      painter.setBrush(gradient);
+      painter.setPen(QPen(QColor(30, 30, 120), 2));
+      break;
+    case 3:
+      gradient.setColorAt(0, QColor(255, 200, 120));
+      gradient.setColorAt(0.7, QColor(255, 150, 60));
+      gradient.setColorAt(1, QColor(200, 120, 40));
+      painter.setBrush(gradient);
+      painter.setPen(QPen(QColor(180, 100, 30), 2));
+      break;
+    case 4:
+      gradient.setColorAt(0, QColor(255, 255, 120));
+      gradient.setColorAt(0.7, QColor(255, 255, 60));
+      gradient.setColorAt(1, QColor(200, 200, 40));
+      painter.setBrush(gradient);
+      painter.setPen(QPen(QColor(180, 180, 30), 2));
+      break;
+    case 5:
+      gradient.setColorAt(0, QColor(120, 255, 120));
+      gradient.setColorAt(0.7, QColor(60, 200, 60));
+      gradient.setColorAt(1, QColor(40, 160, 40));
+      painter.setBrush(gradient);
+      painter.setPen(QPen(QColor(30, 120, 30), 2));
+      break;
+    case 6:
+      gradient.setColorAt(0, QColor(255, 120, 255));
+      gradient.setColorAt(0.7, QColor(200, 60, 200));
+      gradient.setColorAt(1, QColor(160, 40, 160));
+      painter.setBrush(gradient);
+      painter.setPen(QPen(QColor(120, 30, 120), 2));
+      break;
+    case 7:
+      gradient.setColorAt(0, QColor(255, 120, 120));
+      gradient.setColorAt(0.7, QColor(255, 60, 60));
+      gradient.setColorAt(1, QColor(200, 40, 40));
+      painter.setBrush(gradient);
+      painter.setPen(QPen(QColor(180, 30, 30), 2));
+      break;
+    case 8:
+      gradient.setColorAt(0, QColor(30, 90, 30));
+      gradient.setColorAt(0.7, QColor(20, 70, 20));
+      gradient.setColorAt(1, QColor(10, 50, 10));
+
+      painter.setBrush(gradient);
+      painter.setPen(QPen(QColor(rand() % 255, rand() % 255, rand() % 255), 3));
+      break;
+  }
+
+  painter.setBrush(gradient);
 }
