@@ -24,7 +24,7 @@ Model::~Model() {
   }
 }
 
-void Model::init_game() {  // происходит инит и сбрасывается pause
+void Model::init_game() {
   srand(time(nullptr));
   snakeLen = 4;
   direction = Up;
@@ -46,8 +46,6 @@ void Model::init_game() {  // происходит инит и сбрасыва�
   for (int i = 0; i < MAX_LEN_SNAKE; ++i) {
     snake[i] = make_point(0, 0);
   }
-  // spawnApple();
-  //  gameState_.field[apple.x][apple.y] = 2;
   snake[0] = make_point(16, 5);
   snake[1] = make_point(17, 5);
   snake[2] = make_point(18, 5);

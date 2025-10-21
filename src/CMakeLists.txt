@@ -1,17 +1,14 @@
 cmake_minimum_required(VERSION 3.16)
-project(BrickGame VERSION 1.0 LANGUAGES C CXX)
+project(BrickGame VERSION 2.0 LANGUAGES C CXX)
 
-set(CMAKE_C_STANDARD 99)
+set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
 
-# После конфигурации сразу чистим всё кроме Makefile
-add_custom_target(clean_after_cmake
-    COMMAND find ${CMAKE_BINARY_DIR} -maxdepth 1 -type f ! -name "Makefile" ! -name "*.txt" -delete
-    COMMAND find ${CMAKE_BINARY_DIR} -maxdepth 1 -type d ! -name "." ! -name ".." ! -name "CMakeFiles" -exec rm -rf {} + 2>/dev/null || true
-    COMMENT "Cleaning after cmake configuration"
-)
+# Coverage флаги
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fprofile-arcs -ftest-coverage")
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fprofile-arcs -ftest-coverage")
 
-# Библиотеки
+# Поиск библиотек
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(NCURSES REQUIRED ncurses)
 
@@ -20,7 +17,14 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 find_package(Qt6 COMPONENTS Core Widgets Gui REQUIRED)
 
-# Общие include
+find_package(GTest REQUIRED)
+
+# Пути установки
+if(NOT CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
+    set(CMAKE_INSTALL_PREFIX "/opt/brick_game" CACHE PATH "Installation directory" FORCE)
+endif()
+
+# Include директории
 include_directories(
     ${CMAKE_SOURCE_DIR}
     ${CMAKE_SOURCE_DIR}/brick_game/common
@@ -30,9 +34,10 @@ include_directories(
     ${CMAKE_SOURCE_DIR}/brick_game/snake/model
     ${CMAKE_SOURCE_DIR}/gui/cli
     ${NCURSES_INCLUDE_DIRS}
+    ${GTEST_INCLUDE_DIRS}
 )
 
-# CLI ИНТЕРФЕЙС - игры с ncurses
+# CLI версия
 add_executable(cli_brick_game
     gui/cli/cli_menu.c
     gui/cli/cli.c
@@ -45,7 +50,7 @@ add_executable(cli_brick_game
 )
 target_link_libraries(cli_brick_game ${NCURSES_LIBRARIES})
 
-# DESKTOP ИНТЕРФЕЙС - игры с Qt
+# Desktop версия
 add_executable(desktop_brick_game
     gui/desktop/desktop_menu.cpp
     gui/desktop/game_adapter.cpp
@@ -59,47 +64,77 @@ add_executable(desktop_brick_game
 )
 target_link_libraries(desktop_brick_game Qt6::Core Qt6::Widgets Qt6::Gui)
 
-# Очистка после сборки
-add_custom_target(clean_after_build
-    COMMAND find ${CMAKE_BINARY_DIR} -name "*_autogen" -type d -exec rm -rf {} + 2>/dev/null || true
-    COMMAND find ${CMAKE_BINARY_DIR} -name "*.o" -delete
-    COMMAND find ${CMAKE_BINARY_DIR} -name "CMakeCache.txt" -delete
-    COMMAND find ${CMAKE_BINARY_DIR} -name "cmake_install.cmake" -delete
-    COMMAND find ${CMAKE_BINARY_DIR} -name "*.cmake" -delete
-    COMMENT "Cleaning after build"
+# Тесты
+add_executable(test_snake
+    brick_game/tests/tests.cpp
+    brick_game/snake/controller/controller.cpp
+    brick_game/snake/model/model.cpp
+)
+target_link_libraries(test_snake GTest::gtest GTest::gtest_main m)
+
+# INSTALL
+install(TARGETS cli_brick_game desktop_brick_game test_snake
+    RUNTIME DESTINATION bin
 )
 
-# Основные цели с очисткой
-add_custom_target(build-all
-    COMMAND ${CMAKE_MAKE_PROGRAM} cli_brick_game desktop_brick_game
-    COMMAND ${CMAKE_MAKE_PROGRAM} clean_after_build
-    COMMENT "Building both versions and cleaning"
+install(DIRECTORY ${CMAKE_SOURCE_DIR}/
+    DESTINATION share/brick_game
+    PATTERN "build" EXCLUDE
+    PATTERN "*.hsc" EXCLUDE
+    PATTERN "*.o" EXCLUDE
+    PATTERN ".git" EXCLUDE
 )
 
-add_custom_target(build-cli
-    COMMAND ${CMAKE_MAKE_PROGRAM} cli_brick_game
-    COMMAND ${CMAKE_MAKE_PROGRAM} clean_after_build
-    COMMENT "Building CLI version and cleaning"
+# DVI
+add_custom_target(dvi
+    COMMAND doxygen ${CMAKE_SOURCE_DIR}/Doxyfile 2>/dev/null || echo "Install doxygen for docs"
+    COMMENT "Generate documentation"
 )
 
-add_custom_target(build-desktop
-    COMMAND ${CMAKE_MAKE_PROGRAM} desktop_brick_game
-    COMMAND ${CMAKE_MAKE_PROGRAM} clean_after_build
-    COMMENT "Building desktop version and cleaning"
+# COVERAGE - ПРОСТАЯ И РАБОЧАЯ
+add_custom_target(coverage
+    COMMAND echo "Running tests..."
+    COMMAND ./test_snake
+    COMMAND echo "Generating coverage report..."
+    COMMAND lcov --ignore-errors mismatch,empty,negative --capture --directory . --output-file coverage.info || true
+    COMMAND lcov --ignore-errors mismatch,empty,negative --remove coverage.info '*/usr/*' '*/tests/*' '*/moc_*' '*/qrc_*' '*/autogen/*' --output-file coverage.info || true
+    COMMAND genhtml coverage.info --output-directory coverage_report || true
+    COMMAND echo "Coverage report: coverage_report/index.html"
+    WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+    DEPENDS test_snake
+    COMMENT "Generate coverage report"
 )
 
-# Ручная очистка
+# CLEAN
 add_custom_target(clean-all
-    COMMAND find ${CMAKE_BINARY_DIR} -name "*_autogen" -type d -exec rm -rf {} + 2>/dev/null || true
-    COMMAND find ${CMAKE_BINARY_DIR} -name "*.o" -delete
-    COMMAND find ${CMAKE_BINARY_DIR} -name "CMakeCache.txt" -delete
-    COMMAND find ${CMAKE_BINARY_DIR} -name "cmake_install.cmake" -delete
-    COMMAND find ${CMAKE_BINARY_DIR} -name "*.cmake" -delete
-    COMMAND find ${CMAKE_BINARY_DIR} -name "*.hsc" -delete
-    COMMAND find ${CMAKE_BINARY_DIR} -name "*.gcno" -delete
-    COMMAND find ${CMAKE_BINARY_DIR} -name "*.gcda" -delete
-    COMMENT "Cleaning all build artifacts"
+    COMMAND rm -rf *.o *.hsc *.gcno *.gcda coverage.info coverage_report
+    COMMAND rm -rf *_autogen CMakeCache.txt CMakeFiles cmake_install.cmake Makefile *.cmake
+    WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+    COMMENT "Clean build files"
 )
 
-# После конфигурации CMake запускаем очистку
-execute_process(COMMAND ${CMAKE_MAKE_PROGRAM} clean_after_cmake)
+# Псевдоцели
+add_custom_target(cli DEPENDS cli_brick_game)
+add_custom_target(desktop DEPENDS desktop_brick_game)
+add_custom_target(test DEPENDS test_snake)
+
+add_custom_target(run-tests
+    COMMAND ./test_snake
+    WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+    DEPENDS test_snake
+    COMMENT "Run tests"
+)
+
+# INFO
+add_custom_target(info
+    COMMAND echo "=== Targets ==="
+    COMMAND echo "cli       - Build CLI version"
+    COMMAND echo "desktop   - Build desktop version" 
+    COMMAND echo "test      - Build tests"
+    COMMAND echo "run-tests - Run tests"
+    COMMAND echo "coverage  - Generate coverage report"
+    COMMAND echo "install   - Install to ${CMAKE_INSTALL_PREFIX}"
+    COMMAND echo "dvi       - Generate documentation"
+    COMMAND echo "clean-all - Clean build files"
+    COMMENT "Available targets"
+)

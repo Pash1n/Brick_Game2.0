@@ -6,8 +6,7 @@
 
 namespace s21 {
 
-class Model; 
-             
+class Model;
 
 class Controller {
  private:
@@ -18,9 +17,8 @@ class Controller {
   Controller();
   void updateGame();
   bool getQuit();
-  GameInfo_t& getGameState();  
-  void userInput(UserAction_t action,
-                 bool hold); 
+  GameInfo_t& getGameState();
+  void userInput(UserAction_t action, bool hold);
 };
 }  // namespace s21
 

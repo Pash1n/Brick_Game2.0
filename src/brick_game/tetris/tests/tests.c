@@ -2,13 +2,13 @@
 #include <stdlib.h>
 
 #include "../../../gui/cli/cli.h"
-#include "../functions.h"
-#include "../game_logic.h"
+#include "../game/game_logic.h"
 
 GameInfo_t game;
 
 START_TEST(game_init) {
   init_game(&game);
+  game.pause = 0;
   for (int i = 0; i < 20; i++) {
     for (int j = 0; j < 20; j++) {
       ck_assert_int_eq(game.field[i][j], 0);
@@ -22,7 +22,7 @@ START_TEST(move_down) {
   init_game(&game);
   game.field[1][6] = 1;
   int figure[4][4] = {{0}};
-  choose_figure(figures, figure, &game);
+  choose_figure(figure);
   ck_assert_int_eq(can_move_down(&game, figure, 1, 1), 1);
 }
 END_TEST
@@ -31,7 +31,7 @@ START_TEST(move_right) {
   init_game(&game);
   game.field[1][6] = 1;
   int figure[4][4] = {{0}};
-  choose_figure(figures, figure, &game);
+  choose_figure(figure);
   ck_assert_int_eq(can_move_right(&game, figure, 1, 1), 1);
 }
 END_TEST
@@ -40,7 +40,7 @@ START_TEST(move_left) {
   init_game(&game);
   game.field[1][6] = 1;
   int figure[4][4] = {{0}};
-  choose_figure(figures, figure, &game);
+  choose_figure(figure);
   ck_assert_int_eq(can_move_left(&game, figure, 1, 1), 0);
 }
 END_TEST
@@ -75,24 +75,21 @@ START_TEST(game_over_pause) {
   init_game(&game);
   game.score = 100;
   game.high_score = 0;
-  int exit = 0;
   int button = 'p';
   int figure[4][4];
-  choose_figure(figures, figure, &game);
-  ck_assert_int_eq(game_over_and_pause(&game, button, figure, &exit), 1);
+  choose_figure(figure);
+  ck_assert_int_eq(draw_state(&game), 1);
   game.pause = 1;
-  game.stop = 0;
-  ck_assert_int_eq(game_over_and_pause(&game, button, figure, &exit), 1);
-  game.stop = 1;
+  ck_assert_int_eq(draw_state(&game), 1);
   button = Start;
-  ck_assert_int_eq(game_over_and_pause(&game, button, figure, &exit), 1);
+  ck_assert_int_eq(draw_state(&game), 1);
 }
 END_TEST
 
 START_TEST(fix_fig) {
   init_game(&game);
   int figure[4][4];
-  choose_figure(figures, figure, &game);
+  choose_figure(figure);
   fix_figure(&game, figure, 19, 3);
   int no_clear = 0;
   for (int i = 0; i < 20 && !no_clear; ++i) {
@@ -108,6 +105,7 @@ END_TEST
 
 START_TEST(level) {
   init_game(&game);
+  game.pause = 0;
   game.score = 600;
   next_level(&game);
   ck_assert_int_eq(game.level, 2);
@@ -146,7 +144,7 @@ START_TEST(copy) {
   init_game(&game);
   int figure[4][4];
   int res = 0;
-  choose_figure(figures, figure, &game);
+  choose_figure(figure);
   int new_figure[4][4];
   copy_figure(figure, new_figure);
   for (int i = 0; i < 4 && !res; ++i) {
@@ -168,23 +166,19 @@ START_TEST(get_action) {
   ck_assert_int_eq(get_user_action('p'), Pause);
   ck_assert_int_eq(get_user_action(' '), Action);
   ck_assert_int_eq(get_user_action('\n'), Start);
-  ck_assert_int_eq(get_user_action('y'), Yes);
-  ck_assert_int_eq(get_user_action('n'), No);
-  ck_assert_int_eq(get_user_action('s'), Switch);
   ck_assert_int_eq(get_user_action('w'), Up);
 }
 END_TEST
 
 START_TEST(controls) {
   init_game(&game);
-  game.stop = 0;
-  int exit = 0;
+  game.pause = 0;
   int hor = 8, ver = 3;
   int mode = 0;
   int figure[4][4];
   double last_tick = get_time();
   double now = last_tick + 1;
-  choose_figure(figures, figure, &game);
+  choose_figure(figure);
   int new_figure[4][4];
   copy_figure(figure, new_figure);
   int button = Down;
@@ -198,16 +192,12 @@ START_TEST(controls) {
   ck_assert_int_eq(hor, 9);
   button = Terminate;
   keyboard_controls(&game, button, figure, &hor, &ver);
-  ck_assert_int_eq(game.exit, 1);
-  button = No;
-  game_over_and_pause(&game, button, figure, &exit);
+  draw_state(&game);
   keyboard_controls(&game, button, figure, &hor, &ver);
-  ck_assert_int_eq(game.exit, 0);
   button = Pause;
   keyboard_controls(&game, button, figure, &hor, &ver);
   ck_assert_int_eq(game.pause, 1);
   game_loop(&game, figure, &ver, &hor, &now, &last_tick);
-  button = Switch;
   keyboard_controls(&game, button, figure, &hor, &ver);
   ck_assert_int_eq(mode, 0);
   button = Action;
@@ -230,11 +220,11 @@ END_TEST
 
 START_TEST(place) {
   init_game(&game);
+  game.pause = 0;
   int res = 0;
-  game.stop = 0;
   int hor = 9, ver = 1;
   int figure[4][4];
-  choose_figure(figures, figure, &game);
+  choose_figure(figure);
   while (can_move_down(&game, figure, hor, ver)) {
     ver++;
   }
@@ -249,11 +239,11 @@ END_TEST
 
 START_TEST(loop) {
   init_game(&game);
+  game.pause = 0;
   int res = 0;
-  game.stop = 0;
   int hor = 9, ver = 1;
   int figure[4][4];
-  choose_figure(figures, figure, &game);
+  choose_figure(figure);
   while (can_move_down(&game, figure, hor, ver)) {
     ver++;
   }
@@ -268,15 +258,15 @@ END_TEST
 
 START_TEST(over) {
   init_game(&game);
-  game.stop = 0;
+  game.pause = 0;
   game.field[1][9] = 1;
   ck_assert_int_eq(game_over(game.field), 1);
 }
 END_TEST
 
-Suite *all_tests_suite(void) {
-  Suite *s;
-  TCase *tc_core;
+Suite* all_tests_suite(void) {
+  Suite* s;
+  TCase* tc_core;
 
   s = suite_create("All Tests");
 
@@ -306,8 +296,8 @@ Suite *all_tests_suite(void) {
 
 int main(void) {
   int number_failed;
-  Suite *s;
-  SRunner *sr;
+  Suite* s;
+  SRunner* sr;
 
   s = all_tests_suite();
   sr = srunner_create(s);

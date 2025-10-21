@@ -129,7 +129,7 @@ int is_full_line() {
   return score;
 }
 
-int game_over(int **field) {
+int game_over(int** field) {
   int res = 0;
   for (int i = 6; i < 16 && !res; ++i) {
     if (field[1][i]) {
@@ -234,7 +234,7 @@ double get_time() {
 void init_game() {
   int code = 0;
   srand(time(NULL));
-  game.field = calloc(FIELD_HEIGHT + 1, sizeof(int *));
+  game.field = calloc(FIELD_HEIGHT + 1, sizeof(int*));
   if (!game.field) {
     code = 1;
   }
@@ -250,7 +250,7 @@ void init_game() {
   }
 
   if (!code) {
-    game.next = calloc(4, sizeof(int *));
+    game.next = calloc(4, sizeof(int*));
     if (!game.next) {
       code = 1;
     }
@@ -274,7 +274,7 @@ void init_game() {
     game.high_score = 0;
     game.hard_drop = 1;
   }
-  FILE *fp = fopen("teris_highscore.hsc", "r");
+  FILE* fp = fopen("teris_highscore.hsc", "r");
   if (fp != NULL) {
     if (fscanf(fp, "%d", &game.high_score) != 1) {
       game.high_score = 0;
@@ -378,15 +378,7 @@ int can_rotate(int old_figure[4][4], int new_figure[4][4], int x, int y) {
   return res;
 }
 
-// void game_loop(double *now, double *last_tick) {
-//   if (*now - *last_tick >= game.speed) {
-//     *last_tick = *now;
-//   } else {
-//     *last_tick = *now;
-//   }
-// }
-
-void place_figure(int figure[4][4], int *hor, int *ver) {
+void place_figure(int figure[4][4], int* hor, int* ver) {
   fix_figure(figure, *hor, *ver);
   choose_figure(figure);
   *hor = FIELD_WIDTH / 3;
@@ -414,7 +406,7 @@ GameInfo_t updateCurrentState(void) {
     next_level();
     if (game.pause == 4) {
       if (game.score > game.high_score) {
-        FILE *fp = fopen("teris_highscore.hsc", "w");
+        FILE* fp = fopen("teris_highscore.hsc", "w");
         if (fp != NULL) {
           fprintf(fp, "%d", game.score);
           fclose(fp);
