@@ -7,7 +7,6 @@
 #include "game_adapter.h"
 
 class View : public QWidget {
-  Q_OBJECT
  public:
   View(Adapter* adapter, QWidget* parent = nullptr);
   void paintEvent(QPaintEvent* event) override;

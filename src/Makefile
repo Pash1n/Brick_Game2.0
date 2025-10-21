@@ -2,31 +2,12 @@
 CC = gcc
 CXX = g++
 
-# Автопоиск Qt инструментов
-CC = gcc
-CXX = g++
-MOC = $(shell find /usr -name moc -executable 2>/dev/null | head -n1)
-
-ifeq ($(MOC),)
-	$(warning "moc not found in /usr, trying which...")
-	MOC = $(shell which moc 2>/dev/null)
-endif
-
-ifeq ($(MOC),)
-	$(error "moc not found! Install qt6-base-dev")
-endif
-
-CFLAGS = -Wall -Wextra -Werror -std=c11
-CXXFLAGS = -Wall -Wextra -Werror -std=c++17
-LDFLAGS = -lncurses
-
 CFLAGS = -Wall -Wextra -Werror -std=c11
 CXXFLAGS = -Wall -Wextra -Werror -std=c++17
 LDFLAGS = -lncurses
 COVFLAGS = -fprofile-arcs -ftest-coverage
 
-# Директории
-PREFIX = /opt/brick_game
+PREFIX = $(HOME)/Games
 
 # Цели
 .PHONY: all cli desktop test install uninstall clean dvi dist coverage info
@@ -58,13 +39,6 @@ DESKTOP_CXX_SRC = \
 
 DESKTOP_OBJ = $(DESKTOP_CXX_SRC:%.cpp=%.o)
 
-# MOC файлы
-MOC_HEADERS = \
-    gui/desktop/view.h
-
-MOC_SRC = $(MOC_HEADERS:%.h=%.moc.cpp)
-MOC_OBJ = $(MOC_SRC:%.cpp=%.o)
-
 # Общие исходники
 COMMON_C_SRC = \
     brick_game/tetris/game/tetris_core.c \
@@ -93,7 +67,7 @@ cli_brick_game: $(CLI_OBJ) $(COMMON_OBJ)
 # Desktop версия
 desktop: desktop_brick_game
 
-desktop_brick_game: $(DESKTOP_OBJ) $(MOC_OBJ) $(COMMON_OBJ)
+desktop_brick_game: $(DESKTOP_OBJ) $(COMMON_OBJ)
 	$(CXX) $(CXXFLAGS) $^ `pkg-config --cflags --libs Qt6Core Qt6Widgets Qt6Gui` -o $@
 
 # Тесты
@@ -102,10 +76,6 @@ test: test_snake
 test_snake: $(TEST_OBJ)
 	$(CXX) $(CXXFLAGS) $(COVFLAGS) $^ -lgtest -lgtest_main -lpthread -o $@
 	./test_snake
-
-# Генерация MOC файлов
-gui/desktop/%.moc.cpp: gui/desktop/%.h
-	$(MOC) $< -o $@
 
 # Покрытие кода
 coverage: test_snake
@@ -116,14 +86,34 @@ coverage: test_snake
 
 # Установка
 install: cli desktop
-	mkdir -p $(PREFIX)/bin
-	cp cli_brick_game desktop_brick_game $(PREFIX)/bin/
-	@echo "Installed to $(PREFIX)/bin"
+	@echo "Введите путь для установки (по умолчанию: $(PREFIX)):"
+	@read path && \
+	if [ "$$path" = "" ]; then \
+		INSTALL_PATH=$(PREFIX); \
+	else \
+		INSTALL_PATH=$$path; \
+	fi; \
+	mkdir -p "$$INSTALL_PATH" && \
+	cp cli_brick_game "$$INSTALL_PATH/cli_brick_game" && \
+	cp desktop_brick_game "$$INSTALL_PATH/desktop_brick_game" && \
+	chmod +x "$$INSTALL_PATH/cli_brick_game" && \
+	chmod +x "$$INSTALL_PATH/desktop_brick_game" && \
+	REAL_PATH=$$(realpath "$$INSTALL_PATH"); \
+	echo "✅ Установлено в: $$REAL_PATH"
 
 # Удаление
 uninstall:
-	rm -f $(PREFIX)/bin/cli_brick_game $(PREFIX)/bin/desktop_brick_game
-	@echo "Uninstalled from $(PREFIX)/bin"
+	@echo -n "Введите путь для удаления [$(PREFIX)]: "
+	@read path_input; \
+	if [ -z "$$path_input" ]; then \
+		INSTALL_PATH=$(PREFIX); \
+	else \
+		INSTALL_PATH=$$path_input; \
+	fi; \
+	REAL_PATH=$$(realpath "$$INSTALL_PATH"); \
+	rm -rf "$$REAL_PATH/brick_game/" && \
+	$(MAKE) clean; \
+	echo "❌ Удалено из: $$REAL_PATH/brick_game"
 
 # Документация
 dvi:
@@ -131,25 +121,25 @@ dvi:
 
 # Дистрибутив
 dist:
-	tar -czf brick_game.tar.gz --exclude="*.o" --exclude="*.hsc" --exclude=".git" .
+	tar -czf brick_game.tar.gz --exclude="*.o" --exclude="*.gcno" --exclude="*.gcda" --exclude=".git" .
 
 # Информация
 info:
 	@echo "=== Available targets ==="
-	@echo "all       - Build both versions"
+	@echo "all       - Build CLI and Desktop versions"
 	@echo "cli       - Build CLI version (ncurses)"
-	@echo "desktop   - Build desktop version (Qt)"
+	@echo "desktop   - Build Desktop version (Qt)"
 	@echo "test      - Build and run tests"
-	@echo "coverage  - Generate coverage report"
-	@echo "install   - Install to $(PREFIX)"
-	@echo "uninstall - Remove installation"
+	@echo "coverage  - Generate code coverage report"
+	@echo "install   - Install with interactive path selection"
+	@echo "uninstall - Uninstall with interactive path selection"
 	@echo "dvi       - Generate documentation"
 	@echo "dist      - Create distribution package"
-	@echo "clean     - Clean build files"
+	@echo "clean     - Clean all build files"
 
 # Очистка
 clean:
-	rm -f $(CLI_OBJ) $(DESKTOP_OBJ) $(COMMON_OBJ) $(TEST_OBJ) $(MOC_OBJ) $(MOC_SRC)
+	rm -f $(CLI_OBJ) $(DESKTOP_OBJ) $(COMMON_OBJ) $(TEST_OBJ)
 	rm -f cli_brick_game desktop_brick_game test_snake
 	rm -rf *.gcda *.gcno coverage.info coverage_report
 	rm -rf *.hsc
@@ -160,4 +150,8 @@ clean:
 	$(CC) $(CFLAGS) -c $< -o $@
 
 %.o: %.cpp
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+# Особое правило для Qt файлов
+gui/desktop/%.o: gui/desktop/%.cpp
 	$(CXX) $(CXXFLAGS) `pkg-config --cflags Qt6Core Qt6Widgets Qt6Gui` -c $< -o $@
