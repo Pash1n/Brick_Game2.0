@@ -181,19 +181,6 @@ TEST(ModelTest, GameOverOnWallCollision) {
   EXPECT_EQ(state.pause, 4);
 }
 
-// TEST(ModelTest, LevelIncrease) {
-//   Model model;
-//   model.StartAction();
-//   auto& initialState = model.updateCurrentState();
-
-//   for (int i = 0; i < 5; i++) {
-//     model.checkAppleCollision(model.make_point(0, 0));
-//   }
-
-//   auto& stateAfterApples = model.updateCurrentState();
-//   EXPECT_GT(stateAfterApples.level, initialState.level);
-// }
-
 TEST(IntegrationTest, FullGameCycle) {
   Controller controller;
   controller.userInput(Start, false);

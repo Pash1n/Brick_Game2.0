@@ -9,7 +9,7 @@ Controller::Controller() { model_ = new Model(); }
 GameInfo_t& Controller::getGameState() { return model_->updateCurrentState(); }
 
 void Controller::userInput(UserAction_t action, bool hold) {
-  GameInfo_t game = getGameState();
+  (void)hold;
   switch (action) {
     case Start:
       model_->StartAction();
@@ -28,6 +28,8 @@ void Controller::userInput(UserAction_t action, bool hold) {
     case Up:
     case Down:
       model_->DirectionInput(action);
+      break;
+    case None:
       break;
   }
 }

@@ -20,6 +20,7 @@ View::View(Adapter* adapter, QWidget* parent)
 }
 
 void View::paintEvent(QPaintEvent* event) {
+  (void)event;
   if (!adapter_) {
     QPainter painter(this);
     painter.drawText(rect(), Qt::AlignCenter, "No adapter");

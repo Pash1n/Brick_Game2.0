@@ -207,10 +207,10 @@ void Model::DirectionInput(UserAction_t action) {
     } else if (action == Left) {
       gameState_.pause = 0;
     }
-  } else if (action == Up && direction != Down ||
-             action == Down && direction != Up ||
-             action == Left && direction != Right ||
-             action == Right && direction != Left) {
+  } else if ((action == Up && direction != Down) ||
+             (action == Down && direction != Up) ||
+             (action == Left && direction != Right) ||
+             (action == Right && direction != Left)) {
     nextDirection = action;
   }
 }

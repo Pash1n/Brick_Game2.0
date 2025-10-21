@@ -8,7 +8,7 @@
 #include "../../brick_game/snake/controller/controller.h"
 
 extern "C" {
-#include "cli.h"
+#include "../../gui/cli/cli.h"
 }
 
 extern "C" int start_snake() {
@@ -25,7 +25,7 @@ extern "C" int start_snake() {
 
   s21::Controller snake_controller;
 
-  GameInfo_t state = {0};
+  GameInfo_t state = {};
   state = snake_controller.getGameState();
   timeout(state.speed);
 
@@ -57,6 +57,9 @@ extern "C" int start_snake() {
       case 10:
       case ' ':
         action = Start;
+        break;
+      default:
+        action = None;
         break;
     }
 
