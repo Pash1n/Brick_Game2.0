@@ -63,12 +63,16 @@ desktop_brick_game: $(DESKTOP_OBJ) $(COMMON_OBJ)
 test: test_snake
 
 test_snake: $(TEST_OBJ)
-	$(CXX) $(CXXFLAGS) $(COVFLAGS) $^ -lgtest -lgtest_main -lpthread -o $@
+	$(CXX) $(CXXFLAGS) $^ -lgtest -lgtest_main -lpthread -o $@
 	./test_snake
 
-coverage: test_snake
-	lcov --capture --directory . --output-file coverage.info
-	lcov --remove coverage.info '*/usr/*' '*/tests/*' --output-file coverage.info
+coverage: clean
+	find . -name "*.gcda" -delete
+	find . -name "*.gcno" -delete
+	$(CXX) $(CXXFLAGS) $(COVFLAGS) $(TEST_CXX_SRC) $(COMMON_CXX_SRC) -lgtest -lgtest_main -lpthread -o test_snake_cov
+	./test_snake_cov
+	lcov --capture --directory . --output-file coverage.info --ignore-errors mismatch
+	lcov --remove coverage.info '*/usr/*' '*/tests/*' '*/usr/include/*' --output-file coverage.info
 	genhtml coverage.info --output-directory coverage_report
 	@echo "Coverage report: coverage_report/index.html"
 
@@ -126,8 +130,8 @@ info:
 
 clean:
 	rm -f $(CLI_OBJ) $(DESKTOP_OBJ) $(COMMON_OBJ) $(TEST_OBJ)
-	rm -f cli_brick_game desktop_brick_game test_snake
-	rm -rf *.gcda *.gcno coverage.info coverage_report
+	rm -f cli_brick_game desktop_brick_game test_snake test_snake_cov
+	rm -rf *.gcda *.gcno *.gcov coverage.info coverage_report
 	rm -rf *.gz *.aux *.dvi *.log
 	rm -rf *.hsc
 	@echo "All build files cleaned"
