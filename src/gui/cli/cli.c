@@ -41,7 +41,7 @@ void draw_field(GameInfo_t game) {
   }
 }
 
-void draw_menu(GameInfo_t *game, int game_type) {
+void draw_menu(GameInfo_t* game, int game_type) {
   attron(COLOR_PAIR(12));
   attron(COLOR_PAIR(11));
   mvprintw(4, 27, "NEXT");
@@ -59,17 +59,19 @@ void draw_menu(GameInfo_t *game, int game_type) {
     for (int i = 0; i < 4; ++i) {
       for (int j = 0; j < 4; ++j) {
         if (game->next[i][j]) {
+          attron(COLOR_PAIR(1));
           mvaddch(i + 5, j * 2 + 25, ' ');
           mvaddch(i + 5, j * 2 + 26, ' ');
+          attroff(COLOR_PAIR(1));
         }
       }
     }
   }
   attroff(COLOR_PAIR(11));
-  attroff(COLOR_PAIR(1));
+  attroff(COLOR_PAIR(12));
 }
 
-int draw_state(GameInfo_t *game) {
+int draw_state(GameInfo_t* game) {
   int res = 0;
   if (game->pause == 1) {
     res = 1;

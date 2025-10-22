@@ -27,9 +27,9 @@ extern "C" int start_snake() {
 
   GameInfo_t state = {};
   state = snake_controller.getGameState();
-  timeout(state.speed);
 
   while (state.pause != 5) {
+    timeout(state.speed);
     int ch = getch();
     UserAction_t action = None;
 
@@ -55,8 +55,10 @@ extern "C" int start_snake() {
         action = Terminate;
         break;
       case 10:
-      case ' ':
         action = Start;
+        break;
+      case ' ':
+        action = Action;
         break;
       default:
         action = None;
