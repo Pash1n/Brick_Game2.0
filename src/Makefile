@@ -48,16 +48,25 @@ TEST_CXX_SRC = \
 
 TEST_OBJ = $(TEST_CXX_SRC:%.cpp=%.o) $(COMMON_CXX_SRC:%.cpp=%.o)
 
+%.o: %.c
+	$(CC) $(CFLAGS) -c $< -o $@
+
+%.o: %.cpp
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+
+gui/desktop/%.o: gui/desktop/%.cpp
+	$(CXX) $(CXXFLAGS) `pkg-config --cflags Qt6Core Qt6Widgets Qt6Gui` -c $< -o $@
 
 cli: cli_brick_game
 
 cli_brick_game: $(CLI_OBJ) $(COMMON_OBJ)
-	$(CXX) $(CXXFLAGS) $^ $(LDFLAGS) -o $@
+	@$(CXX) $(CXXFLAGS) $^ $(LDFLAGS) -o $@
 
 desktop: desktop_brick_game
 
 desktop_brick_game: $(DESKTOP_OBJ) $(COMMON_OBJ)
-	$(CXX) $(CXXFLAGS) $^ `pkg-config --cflags --libs Qt6Core Qt6Widgets Qt6Gui` -o $@
+	@$(CXX) $(CXXFLAGS) $^ `pkg-config --cflags --libs Qt6Core Qt6Widgets Qt6Gui` -o $@
 
 
 test: test_snake
@@ -67,14 +76,13 @@ test_snake: $(TEST_OBJ)
 	./test_snake
 
 coverage: clean
-	find . -name "*.gcda" -delete
-	find . -name "*.gcno" -delete
 	$(CXX) $(CXXFLAGS) $(COVFLAGS) $(TEST_CXX_SRC) $(COMMON_CXX_SRC) -lgtest -lgtest_main -lpthread -o test_snake_cov
 	./test_snake_cov
 	lcov --capture --directory . --output-file coverage.info --ignore-errors mismatch
-	lcov --remove coverage.info '*/usr/*' '*/tests/*' '*/usr/include/*' --output-file coverage.info
+	lcov --remove coverage.info '*/usr/*' '*/tests/*' --output-file coverage.info
 	genhtml coverage.info --output-directory coverage_report
 	@echo "Coverage report: coverage_report/index.html"
+	@xdg-open coverage_report/index.html || open coverage_report/index.html || echo "Откройте coverage_report/index.html"
 
 install: cli desktop
 	@echo "Введите путь для установки (по умолчанию: $(PREFIX)):"
@@ -111,7 +119,8 @@ dvi:
 
 
 dist:
-	tar -czf brick_game.tar.gz --exclude="!*.o" --exclude="*.gcno" --exclude="*.gcda" --exclude=".git" .
+	mkdir archive
+	tar -czf archive/brick_game.tar.gz --exclude="*.o" --exclude="*.gcno" --exclude="*.gcda" --exclude=".git" --exclude="archive" .
 
 
 info:
@@ -129,20 +138,12 @@ info:
 
 
 clean:
-	rm -f $(CLI_OBJ) $(DESKTOP_OBJ) $(COMMON_OBJ) $(TEST_OBJ)
-	rm -f cli_brick_game desktop_brick_game test_snake test_snake_cov
-	rm -rf *.gcda *.gcno *.gcov coverage.info coverage_report
-	rm -rf *.gz *.aux *.dvi *.log
-	rm -rf *.hsc
-	@echo "All build files cleaned"
+	@rm -f $(CLI_OBJ) $(DESKTOP_OBJ) $(COMMON_OBJ) $(TEST_OBJ)
+	@rm -f cli_brick_game desktop_brick_game test_snake test_snake_cov
+	@rm -rf *.gcda *.gcno *.gcov coverage.info coverage_report
+	@rm -rf *.gz *.aux *.dvi *.log
+	@rm -rf *.hsc
+	@rm -rf archive
+	@echo "Все файлы сборки удалены"
 
 
-%.o: %.c
-	$(CC) $(CFLAGS) -c $< -o $@
-
-%.o: %.cpp
-	$(CXX) $(CXXFLAGS) -c $< -o $@
-
-
-gui/desktop/%.o: gui/desktop/%.cpp
-	$(CXX) $(CXXFLAGS) `pkg-config --cflags Qt6Core Qt6Widgets Qt6Gui` -c $< -o $@
