@@ -98,7 +98,7 @@ bool Model::checkAppleCollision(Point head) {
     snake[snakeLen] = snake[snakeLen - 1];
     snakeLen++;
     gameState_.score++;
-    if(gameState_.high_score < gameState_.score) {
+    if (gameState_.high_score < gameState_.score) {
       gameState_.high_score = gameState_.score;
     }
     if (gameState_.score == 200) {
