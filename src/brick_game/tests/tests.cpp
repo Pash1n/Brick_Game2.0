@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 
-#include "../model/model.h"
-#include "controller.h"
+#include "../snake/controller/controller.h"
+#include "../snake/model/model.h"
 
 using namespace s21;
 
@@ -93,12 +93,19 @@ TEST(ModelTest, TerminateAction) {
   EXPECT_EQ(state.pause, 3);
 }
 
+TEST(ModelTest, IncreaseLevel) {
+  Model model;
+
+  model.TerminateAction();
+  auto& state = model.updateCurrentState();
+  EXPECT_EQ(state.pause, 3);
+}
+
 TEST(ModelTest, DirectionInputValid) {
   Model model;
   model.StartAction();
   model.DirectionInput(Right);
 
-  auto stateBefore = model.updateCurrentState();
   model.moveSnake();
   model.updateField();
   auto stateAfter = model.updateCurrentState();

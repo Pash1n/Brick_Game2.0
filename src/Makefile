@@ -1,4 +1,3 @@
-# Компилятор и флаги
 CC = gcc
 CXX = g++
 
@@ -9,14 +8,11 @@ COVFLAGS = -fprofile-arcs -ftest-coverage
 
 PREFIX = $(HOME)/Games
 
-# Цели
+
 .PHONY: all cli desktop test install uninstall clean dvi dist coverage info
 
 all: cli desktop
 
-# ==================== ИСХОДНЫЕ ФАЙЛЫ ====================
-
-# CLI версия (ncurses)
 CLI_C_SRC = \
     gui/cli/cli_menu.c \
     gui/cli/cli.c \
@@ -29,17 +25,14 @@ CLI_CXX_SRC = \
 
 CLI_OBJ = $(CLI_C_SRC:%.c=%.o) $(CLI_CXX_SRC:%.cpp=%.o)
 
-# Desktop версия (Qt)
 DESKTOP_CXX_SRC = \
     gui/desktop/desktop_menu.cpp \
-    gui/desktop/game_adapter.cpp \
     gui/desktop/snake_adapter.cpp \
     gui/desktop/tetris_adapter.cpp \
     gui/desktop/view.cpp
 
 DESKTOP_OBJ = $(DESKTOP_CXX_SRC:%.cpp=%.o)
 
-# Общие исходники
 COMMON_C_SRC = \
     brick_game/tetris/game/tetris_core.c \
     brick_game/tetris/game/game_logic.c
@@ -50,48 +43,42 @@ COMMON_CXX_SRC = \
 
 COMMON_OBJ = $(COMMON_C_SRC:%.c=%.o) $(COMMON_CXX_SRC:%.cpp=%.o)
 
-# Тесты
 TEST_CXX_SRC = \
     brick_game/tests/tests.cpp
 
 TEST_OBJ = $(TEST_CXX_SRC:%.cpp=%.o) $(COMMON_CXX_SRC:%.cpp=%.o)
 
-# ==================== ПРАВИЛА СБОРКИ ====================
 
-# CLI версия
 cli: cli_brick_game
 
 cli_brick_game: $(CLI_OBJ) $(COMMON_OBJ)
 	$(CXX) $(CXXFLAGS) $^ $(LDFLAGS) -o $@
 
-# Desktop версия
 desktop: desktop_brick_game
 
 desktop_brick_game: $(DESKTOP_OBJ) $(COMMON_OBJ)
 	$(CXX) $(CXXFLAGS) $^ `pkg-config --cflags --libs Qt6Core Qt6Widgets Qt6Gui` -o $@
 
-# Тесты
+
 test: test_snake
 
 test_snake: $(TEST_OBJ)
 	$(CXX) $(CXXFLAGS) $(COVFLAGS) $^ -lgtest -lgtest_main -lpthread -o $@
 	./test_snake
 
-# Покрытие кода
 coverage: test_snake
 	lcov --capture --directory . --output-file coverage.info
 	lcov --remove coverage.info '*/usr/*' '*/tests/*' --output-file coverage.info
 	genhtml coverage.info --output-directory coverage_report
 	@echo "Coverage report: coverage_report/index.html"
 
-# Установка
 install: cli desktop
 	@echo "Введите путь для установки (по умолчанию: $(PREFIX)):"
 	@read path && \
 	if [ "$$path" = "" ]; then \
 		INSTALL_PATH=$(PREFIX); \
 	else \
-		INSTALL_PATH=$$path; \
+		INSTALL_PATH=$$path/brick_game_v2; \
 	fi; \
 	mkdir -p "$$INSTALL_PATH" && \
 	cp cli_brick_game "$$INSTALL_PATH/cli_brick_game" && \
@@ -101,27 +88,26 @@ install: cli desktop
 	REAL_PATH=$$(realpath "$$INSTALL_PATH"); \
 	echo "✅ Установлено в: $$REAL_PATH"
 
-# Удаление
 uninstall:
 	@echo -n "Введите путь для удаления [$(PREFIX)]: "
 	@read path_input; \
 	if [ -z "$$path_input" ]; then \
 		INSTALL_PATH=$(PREFIX); \
 	else \
-		INSTALL_PATH=$$path_input; \
+		INSTALL_PATH=$$path_input/brick_game_v2; \
 	fi; \
-	REAL_PATH=$$(realpath "$$INSTALL_PATH"); \
-	rm -rf "$$REAL_PATH/brick_game/" && \
-	$(MAKE) clean; \
-	echo "❌ Удалено из: $$REAL_PATH/brick_game"
+	echo "Удаляем папку: $$INSTALL_PATH"; \
+	rm -rf "$$INSTALL_PATH" && \
+	echo "❌ Удалено: $$INSTALL_PATH"
 
 # Документация
 dvi:
-	doxygen Doxyfile 2>/dev/null || echo "Install doxygen for documentation"
+	latex brick_game/manual.tex
+	xdvi manual.dvi
 
 # Дистрибутив
 dist:
-	tar -czf brick_game.tar.gz --exclude="*.o" --exclude="*.gcno" --exclude="*.gcda" --exclude=".git" .
+	tar -czf brick_game.tar.gz --exclude="!*.o" --exclude="*.gcno" --exclude="*.gcda" --exclude=".git" .
 
 # Информация
 info:
@@ -142,6 +128,7 @@ clean:
 	rm -f $(CLI_OBJ) $(DESKTOP_OBJ) $(COMMON_OBJ) $(TEST_OBJ)
 	rm -f cli_brick_game desktop_brick_game test_snake
 	rm -rf *.gcda *.gcno coverage.info coverage_report
+	rm -rf *.gz *.aux *.dvi *.log
 	rm -rf *.hsc
 	@echo "All build files cleaned"
 
