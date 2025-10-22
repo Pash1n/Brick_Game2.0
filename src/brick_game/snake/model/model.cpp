@@ -98,6 +98,9 @@ bool Model::checkAppleCollision(Point head) {
     snake[snakeLen] = snake[snakeLen - 1];
     snakeLen++;
     gameState_.score++;
+    if(gameState_.high_score < gameState_.score) {
+      gameState_.high_score = gameState_.score;
+    }
     if (gameState_.score == 200) {
       gameState_.pause = 4;
     }
@@ -129,7 +132,7 @@ bool Model::checkSnakeCollision(Point head) {
 
 void Model::gameOver() {
   gameState_.pause = 4;
-  if (gameState_.high_score < gameState_.score) {
+  if (gameState_.high_score <= gameState_.score) {
     std::ofstream out("snake_highscore.hsc");
     if (out.is_open()) {
       out << gameState_.score << std::endl;

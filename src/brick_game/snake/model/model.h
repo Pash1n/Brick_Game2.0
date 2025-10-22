@@ -10,6 +10,7 @@ class Model {
   void init_game();
   GameInfo_t gameState_;
   Point snake[FIELD_WIDTH * FIELD_HEIGHT];
+  int start_score;
   int snakeLen;
   int oldSpeed;
   bool boosted;

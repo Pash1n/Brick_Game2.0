@@ -100,9 +100,9 @@ void View::paintEvent(QPaintEvent* event) {
     painter.drawText(110, 220, "GAME OVER");
     painter.drawText(90, 240, "ENTER - Try again");
     painter.drawText(120, 260, "'q'-QUIT");
-    if (gameState.high_score < gameState.score) {
+    if (gameState.high_score <= gameState.score) {
       painter.drawText(81, 460, " CONGRATULATIONS!!!! ");
-      painter.drawText(80, 480, "  NEW WORLD RECORD  ");
+      painter.drawText(80, 480, " NEW OR SAME RECORD  ");
       painter.drawText(80, 500, "                    ");
       painter.drawText(145, 520, QString("%1").arg(gameState.score));
     }

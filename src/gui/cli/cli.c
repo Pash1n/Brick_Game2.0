@@ -41,7 +41,7 @@ void draw_field(GameInfo_t game) {
   }
 }
 
-void draw_menu(GameInfo_t* game, int game_type) {
+void draw_menu(GameInfo_t *game, int game_type) {
   attron(COLOR_PAIR(12));
   attron(COLOR_PAIR(11));
   mvprintw(4, 27, "NEXT");
@@ -71,7 +71,7 @@ void draw_menu(GameInfo_t* game, int game_type) {
   attroff(COLOR_PAIR(12));
 }
 
-int draw_state(GameInfo_t* game) {
+int draw_state(GameInfo_t *game) {
   int res = 0;
   if (game->pause == 1) {
     res = 1;
@@ -108,10 +108,10 @@ int draw_state(GameInfo_t* game) {
     mvprintw(4, 2, "ENTER - Try again");
     mvprintw(10, 7, "'q'-QUIT");
     attroff(COLOR_PAIR(11));
-    if (game->high_score < game->score) {
+    if (game->high_score <= game->score) {
       attron(COLOR_PAIR(10));
       mvprintw(12, 1, " CONGRATULATIONS!!! ");
-      mvprintw(13, 1, "  NEW WORLD RECORD  ");
+      mvprintw(13, 1, " NEW OR SAME RECORD");
       mvprintw(14, 1, "                    ");
       mvprintw(15, 1, "      **%d**      ", game->score);
       attroff(COLOR_PAIR(10));

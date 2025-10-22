@@ -2,7 +2,7 @@ CC = gcc
 CXX = g++
 
 CFLAGS = -Wall -Wextra -Werror -std=c11
-CXXFLAGS = -Wall -Wextra -Werror -std=c++17
+CXXFLAGS = -Wall -Wextra -Werror -std=c++20
 LDFLAGS = -lncurses
 COVFLAGS = -fprofile-arcs -ftest-coverage
 
