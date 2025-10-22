@@ -100,16 +100,16 @@ uninstall:
 	rm -rf "$$INSTALL_PATH" && \
 	echo "❌ Удалено: $$INSTALL_PATH"
 
-# Документация
+
 dvi:
 	latex brick_game/manual.tex
 	xdvi manual.dvi
 
-# Дистрибутив
+
 dist:
 	tar -czf brick_game.tar.gz --exclude="!*.o" --exclude="*.gcno" --exclude="*.gcda" --exclude=".git" .
 
-# Информация
+
 info:
 	@echo "=== Available targets ==="
 	@echo "all       - Build CLI and Desktop versions"
@@ -123,7 +123,7 @@ info:
 	@echo "dist      - Create distribution package"
 	@echo "clean     - Clean all build files"
 
-# Очистка
+
 clean:
 	rm -f $(CLI_OBJ) $(DESKTOP_OBJ) $(COMMON_OBJ) $(TEST_OBJ)
 	rm -f cli_brick_game desktop_brick_game test_snake
@@ -132,13 +132,13 @@ clean:
 	rm -rf *.hsc
 	@echo "All build files cleaned"
 
-# Правила компиляции
+
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 %.o: %.cpp
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
-# Особое правило для Qt файлов
+
 gui/desktop/%.o: gui/desktop/%.cpp
 	$(CXX) $(CXXFLAGS) `pkg-config --cflags Qt6Core Qt6Widgets Qt6Gui` -c $< -o $@
